@@ -1,6 +1,7 @@
 # Decisions
 
-Date: 2026-12-24. The design document will replace this file.
+Date: 2026-12-24. These decisions cover all three stages. The design of stage
+one is in `superpowers/specs/2026-12-24-read-only-picture-design.md`.
 
 ## Purpose
 
