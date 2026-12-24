@@ -33,6 +33,9 @@ public record Item(
     String shortText,
     Optional<Problem> problem) {
 
+  /** The reason of an item that cannot have snapshots. Any other reason means: not read. */
+  public static final String NO_SNAPSHOTS = "No snapshots";
+
   public Item {
     below = List.copyOf(below);
     gauges = List.copyOf(gauges);
@@ -84,7 +87,7 @@ public record Item(
     private List<Gauge> gauges = List.of();
     private List<Detail> details = List.of();
     private List<Mount> mounts = List.of();
-    private Fact<List<String>> snapshots = new Fact.NotAvailable<>("No snapshots");
+    private Fact<List<String>> snapshots = new Fact.NotAvailable<>(NO_SNAPSHOTS);
     private Optional<String> snapshotOf = Optional.empty();
     private String placeKey = "";
     private String shortText = "";
