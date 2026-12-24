@@ -28,7 +28,7 @@ two memory options it used 278 MB.
 
 ## All tests pass
 
-`mvn -B test` runs 134 tests. All pass.
+`mvn -B test` runs 142 tests. All pass.
 
 ## The owner can answer three questions
 
@@ -46,6 +46,16 @@ and where unused space is.
 - With 5,000 btrfs snapshots, the app uses 27 MB of its limit of 64 MB for Java data.
 
 These tests used a throwaway program that is not in the project.
+
+A separate review of the whole branch found five mistakes. Each one is corrected and has a test:
+
+- If `findmnt` failed, the map said "Not mounted". It now says "Not read". Network folders are left
+  out, because a dead one blocks `findmnt`.
+- Encryption appeared on the wrong side of LVM if one disk had both orders.
+- A btrfs subvolume inside a mounted subvolume had a wrong path. The virtual machine showed the real
+  output of `btrfs` for this case.
+- After a change of disks, the details of the old disk appeared on the new one.
+- A missing `pkexec` replaced the whole picture with a page about Flatpak permissions.
 
 ## What nobody tested
 

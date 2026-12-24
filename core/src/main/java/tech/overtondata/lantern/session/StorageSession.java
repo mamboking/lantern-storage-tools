@@ -12,12 +12,12 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import tech.overtondata.lantern.command.CommandOutput;
 import tech.overtondata.lantern.command.CommandRunner;
 import tech.overtondata.lantern.command.PromptCancelledException;
 import tech.overtondata.lantern.command.RootFailedException;
 import tech.overtondata.lantern.model.Picture;
 import tech.overtondata.lantern.plugin.BaseReading;
+import tech.overtondata.lantern.plugin.RootReading;
 import tech.overtondata.lantern.plugin.StorageReader;
 import tech.overtondata.lantern.view.StorageView;
 import tech.overtondata.lantern.view.ViewBuilder;
@@ -37,7 +37,7 @@ public final class StorageSession implements AutoCloseable {
 
   // The lock of this object protects all fields below.
   private Optional<BaseReading> baseReading = Optional.empty();
-  private Optional<List<CommandOutput>> rootOutputs = Optional.empty();
+  private Optional<RootReading> rootReading = Optional.empty();
   private Optional<LocalTime> unlockedAt = Optional.empty();
   private Optional<Instant> readAt = Optional.empty();
   private Optional<SessionState> currentState = Optional.empty();
@@ -133,21 +133,17 @@ public final class StorageSession implements AutoCloseable {
   }
 
   private SessionState readAsRoot() throws InterruptedException {
+    // The commands name devices and mount points, so they must come from a new reading.
+    readBase();
     BaseReading usedReading;
     synchronized (this) {
-      usedReading = baseReading.orElse(null);
-    }
-    if (usedReading == null) {
-      readBase();
-      synchronized (this) {
-        usedReading = baseReading.orElseThrow();
-      }
+      usedReading = baseReading.orElseThrow();
     }
     UnlockOutcome unlockOutcome;
     try {
-      List<CommandOutput> newOutputs = storageReader.readAsRoot(usedReading);
+      RootReading newReading = storageReader.readAsRoot(usedReading);
       synchronized (this) {
-        rootOutputs = Optional.of(newOutputs);
+        rootReading = Optional.of(newReading);
         unlockedAt = Optional.of(LocalTime.now(clock));
       }
       unlockOutcome = new UnlockOutcome.Unlocked();
@@ -164,13 +160,13 @@ public final class StorageSession implements AutoCloseable {
   /** Builds the picture from the last readings. It never repeats the outcome of an old unlock. */
   private synchronized SessionState newState() {
     BaseReading usedReading = baseReading.orElseThrow();
-    Picture picture = storageReader.assemble(usedReading, rootOutputs.orElse(List.of()));
+    Picture picture = storageReader.assemble(usedReading, rootReading);
     StorageView storageView =
         ViewBuilder.build(
             picture,
             nameStore.readNames(),
             usedReading.hasRootCommands(),
-            rootOutputs.isPresent() ? "" : storageReader.lockedPlacesHint(usedReading));
+            storageReader.lockedPlacesHint(usedReading, rootReading));
     SessionState sessionState =
         new SessionState(storageView, unlockedAt, new UnlockOutcome.NotAsked());
     currentState = Optional.of(sessionState);

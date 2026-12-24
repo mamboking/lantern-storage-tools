@@ -65,7 +65,12 @@ final class BtrfsPicture {
   void addItems(CommandOutputs outputs) {
     devices.forEach(device -> draft.claimContent(device.path()));
     if (mounts.isEmpty()) {
-      draft.add(filesystem().shortText("Not mounted").details(basicDetails()).build());
+      draft.add(
+          filesystem()
+              .shortText(MountFacts.withoutMountsText(deviceTable))
+              .details(basicDetails())
+              .problem(deviceTable.mountsProblem())
+              .build());
       return;
     }
     String mountPoint = mounts.getFirst().mountPoint();

@@ -190,7 +190,11 @@ public final class BasicPlugin implements StoragePlugin {
         .details(details)
         .mounts(MountFacts.visibleMounts(mounts))
         .placeKey(mounts.isEmpty() ? "" : filesystemId + ":")
-        .shortText(mounts.isEmpty() ? device.contentType() + ", Not mounted" : device.contentType())
+        .shortText(
+            mounts.isEmpty()
+                ? device.contentType() + ", " + MountFacts.withoutMountsText(deviceTable)
+                : device.contentType())
+        .problem(deviceTable.mountsProblem())
         .build();
   }
 

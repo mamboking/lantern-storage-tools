@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static tech.overtondata.lantern.plugin.PictureTesting.detail;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import tech.overtondata.lantern.command.Command;
 import tech.overtondata.lantern.command.ReadCommands;
 import tech.overtondata.lantern.model.Fact.Known;
 import tech.overtondata.lantern.model.Fact.Locked;
@@ -175,5 +177,51 @@ class BtrfsPluginTest {
         subvolume(picture, "home").snapshots());
     // Nobody knows if the third snapshot belongs to the top level.
     assertTrue(subvolume(picture, "Top level").snapshots() instanceof NotAvailable<List<String>>);
+  }
+
+  @Test
+  void aSubvolumeInsideAMountedSubvolumeIsAPlace() {
+    String listText =
+        """
+        ID 256 gen 31 parent 5 top level 5 parent_uuid - uuid u1 path <FS_TREE>/root
+        ID 260 gen 31 parent 256 top level 256 parent_uuid - uuid u2 path root/videos
+        """;
+    Picture picture =
+        PictureTesting.unlockedPicture(
+            SampleRunner.of("virtual-machine")
+                .with(ReadCommands.btrfsSubvolumes("/"), 0, listText, ""));
+    Item videos =
+        PictureTesting.itemsWithRole(picture, Role.VOLUME).stream()
+            .filter(item -> item.name().equals("root/videos"))
+            .findFirst()
+            .orElseThrow();
+    assertEquals(List.of(new Mount("/videos", "/root/videos")), videos.mounts());
+  }
+
+  @Test
+  void anotherDiskAtTheSameFolderIsLocked() throws Exception {
+    SampleRunner before = SampleRunner.of("virtual-machine");
+    StorageReader readerBefore = StorageReader.withAllPlugins(before);
+    RootReading oldReading = readerBefore.readAsRoot(readerBefore.readBase());
+    String oldUuid = dataFilesystem(locked).id().substring("btrfs:".length());
+    SampleRunner after = SampleRunner.of("virtual-machine");
+    for (Command command : List.of(ReadCommands.LSBLK, ReadCommands.FINDMNT)) {
+      after.with(command, 0, before.run(command).output().replace(oldUuid, "backup-b"), "");
+    }
+    StorageReader readerAfter = StorageReader.withAllPlugins(after);
+    Picture picture = readerAfter.assemble(readerAfter.readBase(), Optional.of(oldReading));
+    assertEquals(List.of("Top level", "photos"), names(subvolumes(picture)));
+    assertEquals(new Locked<List<String>>(), subvolume(picture, "photos").snapshots());
+    assertEquals("Locked[]", detail(picture, "btrfs:backup-b", "Profile"));
+  }
+
+  @Test
+  void unknownMountsAreNotAFactAboutTheFilesystem() {
+    Picture picture =
+        PictureTesting.lockedPicture(
+            SampleRunner.of("virtual-machine").with(ReadCommands.FINDMNT, 124, "", ""));
+    Item filesystem = dataFilesystem(picture);
+    assertEquals("Not read", filesystem.shortText());
+    assertTrue(filesystem.problem().isPresent());
   }
 }

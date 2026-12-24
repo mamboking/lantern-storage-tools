@@ -7,6 +7,7 @@ import static tech.overtondata.lantern.plugin.PictureTesting.itemsAbove;
 import static tech.overtondata.lantern.plugin.PictureTesting.itemsWithRole;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import tech.overtondata.lantern.command.CommandOutput;
 import tech.overtondata.lantern.command.ReadCommands;
@@ -152,7 +153,7 @@ class LvmPluginTest {
   void aRemovedDiskDoesNotComeBack() throws Exception {
     SampleRunner before = SampleRunner.of("this-computer");
     StorageReader readerBefore = StorageReader.withAllPlugins(before);
-    List<CommandOutput> oldRootOutputs = readerBefore.readAsRoot(readerBefore.readBase());
+    RootReading oldReading = readerBefore.readAsRoot(readerBefore.readBase());
 
     String lsblkJson = before.run(ReadCommands.LSBLK).output();
     int firstDisk = lsblkJson.indexOf("{", lsblkJson.indexOf('['));
@@ -165,9 +166,32 @@ class LvmPluginTest {
                     0,
                     lsblkJson.substring(0, firstDisk) + lsblkJson.substring(secondDisk),
                     ""));
-    Picture picture = readerAfter.assemble(readerAfter.readBase(), oldRootOutputs);
+    Picture picture = readerAfter.assemble(readerAfter.readBase(), Optional.of(oldReading));
     assertEquals(3, itemsWithRole(picture, Role.DISK).size());
     assertTrue(picture.items().stream().noneMatch(item -> item.id().contains("localbkup")));
+  }
+
+  @Test
+  void anotherDiskAtTheSamePathIsLocked() throws Exception {
+    SampleRunner before = SampleRunner.of("this-computer");
+    StorageReader readerBefore = StorageReader.withAllPlugins(before);
+    BaseReading baseBefore = readerBefore.readBase();
+    RootReading oldReading = readerBefore.readAsRoot(baseBefore);
+    String oldUuid =
+        baseBefore.deviceTable().devices().stream()
+            .filter(device -> device.contentType().equals("LVM2_member"))
+            .findFirst()
+            .orElseThrow()
+            .uuid();
+    String lsblkJson = before.run(ReadCommands.LSBLK).output().replace(oldUuid, "another-disk");
+    StorageReader readerAfter =
+        StorageReader.withAllPlugins(
+            SampleRunner.of("this-computer").with(ReadCommands.LSBLK, 0, lsblkJson, ""));
+    Picture picture = readerAfter.assemble(readerAfter.readBase(), Optional.of(oldReading));
+    assertEquals(new Fact.Locked<Usage>(), gauge(picture.item(BACKUP_POOL), "pool").usage());
+    assertEquals(
+        new Fact.Locked<Usage>(),
+        gauge(picture.item("lvm-group:vg0"), "volume group").usage());
   }
 
   @Test

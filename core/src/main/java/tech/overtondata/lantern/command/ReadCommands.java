@@ -12,12 +12,22 @@ public final class ReadCommands {
           "--output",
           "NAME,PATH,TYPE,SIZE,START,FSTYPE,UUID,LABEL,PARTN,PARTTYPE,PTTYPE,MODEL,VENDOR,TRAN,MAJ:MIN");
 
+  /**
+   * All filesystems that are not on the network. A network share is never on a disk of this
+   * computer, and a dead one blocks each program that asks how full it is.
+   */
+  private static final String LOCAL_FILESYSTEMS =
+      "nonfs,nfs4,cifs,smb3,smbfs,ceph,glusterfs,9p,afs,davfs,fuse.sshfs,fuse.rclone,fuse.s3fs,"
+          + "fuse.ceph,fuse.glusterfs,fuse.davfs";
+
   public static final Command FINDMNT =
       Command.of(
           "findmnt",
           "--json",
           "--bytes",
           "--real",
+          "--types",
+          LOCAL_FILESYSTEMS,
           "--output",
           "TARGET,SOURCE,FSTYPE,UUID,FSROOT,OPTIONS,SIZE,USED,AVAIL,MAJ:MIN");
 

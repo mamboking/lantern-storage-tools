@@ -1,6 +1,7 @@
 package tech.overtondata.lantern.plugin;
 
 import java.util.List;
+import tech.overtondata.lantern.device.DeviceTable;
 import tech.overtondata.lantern.device.MountEntry;
 import tech.overtondata.lantern.model.Fact;
 import tech.overtondata.lantern.model.Gauge;
@@ -12,6 +13,11 @@ final class MountFacts {
   private static final String INTERNAL_FOLDER = "/sysroot/ostree/";
 
   private MountFacts() {}
+
+  /** The text for a filesystem without mounts. */
+  static String withoutMountsText(DeviceTable deviceTable) {
+    return deviceTable.mountsProblem().isPresent() ? "Not read" : "Not mounted";
+  }
 
   /** Leaves out an internal address of Silverblue if another mount shows the same folder. */
   static List<Mount> visibleMounts(List<MountEntry> mounts) {

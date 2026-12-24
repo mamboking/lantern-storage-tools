@@ -1,6 +1,7 @@
 package tech.overtondata.lantern.plugin;
 
 import java.util.List;
+import java.util.Optional;
 import tech.overtondata.lantern.command.CommandOutput;
 import tech.overtondata.lantern.command.ReadCommands;
 import tech.overtondata.lantern.device.DeviceTable;
@@ -21,7 +22,7 @@ public final class PictureTesting {
   public static Picture lockedPicture(SampleRunner sampleRunner) {
     try {
       StorageReader storageReader = StorageReader.withAllPlugins(sampleRunner);
-      return storageReader.assemble(storageReader.readBase(), List.of());
+      return storageReader.assemble(storageReader.readBase(), Optional.empty());
     } catch (InterruptedException e) {
       throw new AssertionError(e);
     }
@@ -35,7 +36,7 @@ public final class PictureTesting {
     try {
       StorageReader storageReader = StorageReader.withAllPlugins(sampleRunner);
       BaseReading baseReading = storageReader.readBase();
-      return storageReader.assemble(baseReading, storageReader.readAsRoot(baseReading));
+      return storageReader.assemble(baseReading, Optional.of(storageReader.readAsRoot(baseReading)));
     } catch (Exception e) {
       throw new AssertionError(e);
     }

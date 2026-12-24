@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import org.gnome.adw.Clamp;
 import org.gnome.adw.ExpanderRow;
+import org.gnome.adw.Spinner;
 import org.gnome.adw.WrapBox;
 import org.gnome.gtk.Align;
 import org.gnome.gtk.Box;
@@ -41,7 +42,18 @@ final class OpeningPage {
     clamp.setMaximumSize(CONTENT_WIDTH);
     clamp.setTighteningThreshold(CONTENT_WIDTH);
     scrolledWindow.setPolicy(PolicyType.NEVER, PolicyType.AUTOMATIC);
+    clamp.setChild(loadingSign());
     scrolledWindow.setChild(clamp);
+  }
+
+  /** Stays until the first picture is ready. */
+  private static Widget loadingSign() {
+    Spinner spinner = new Spinner();
+    spinner.setSizeRequest(48, 48);
+    spinner.setHalign(Align.CENTER);
+    spinner.setValign(Align.CENTER);
+    Screen.describe(spinner, "Reading the storage");
+    return spinner;
   }
 
   Widget widget() {

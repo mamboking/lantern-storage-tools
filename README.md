@@ -45,8 +45,8 @@ mvn package
 
 This command runs all tests. It creates the archive `app/target/lantern-storage-0.1.0.zip`.
 
-The tests use saved output of real tools in the folder `samples`. They do not read or change the
-storage of your computer.
+The tests use saved output of real tools in the folder `samples`. One test runs `lsblk` on your
+computer. No test changes your storage.
 
 ## Build and install the Flatpak
 

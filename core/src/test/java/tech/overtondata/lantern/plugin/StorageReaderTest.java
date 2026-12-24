@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import tech.overtondata.lantern.command.ReadCommands;
+import tech.overtondata.lantern.model.Item;
 import tech.overtondata.lantern.model.Picture;
 import tech.overtondata.lantern.model.Problem;
 import tech.overtondata.lantern.model.Role;
@@ -23,6 +24,9 @@ class StorageReaderTest {
     assertEquals(
         List.of("The tool \"findmnt\" is not installed."),
         picture.problems().stream().map(Problem::message).toList());
+    Item home = picture.item("filesystem:/dev/mapper/vg0-home");
+    assertEquals("xfs, Not read", home.shortText());
+    assertEquals(picture.problems(), home.problem().stream().toList());
   }
 
   @Test

@@ -99,6 +99,21 @@ class ArrangeTest {
   }
 
   @Test
+  void bothOrdersOfEncryptionGetTwoRows() {
+    assertEquals(
+        List.of(
+            "Filesystem",
+            "Encryption",
+            "Logical volume",
+            "Volume group",
+            "Physical volume",
+            "Encryption",
+            "Partition",
+            "Disk"),
+        arrange(HandmadePictures.encryptionInBothOrders()).getFirst().layerNames());
+  }
+
+  @Test
   void thisComputerHasFourGroups() {
     List<ItemGroup> groups =
         arrange(PictureTesting.lockedPicture("this-computer")).stream()

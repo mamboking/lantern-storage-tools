@@ -43,4 +43,13 @@ class ReadCommandsTest {
     assertFalse(
         ReadCommands.permits(Command.of("btrfs", "filesystem", "usage", "--raw", "--help")));
   }
+
+  /** A dead network share blocks each program that asks how full it is. */
+  @Test
+  void leavesOutNetworkFolders() {
+    int typesPosition = ReadCommands.FINDMNT.words().indexOf("--types");
+    String filesystemTypes = ReadCommands.FINDMNT.words().get(typesPosition + 1);
+    assertTrue(filesystemTypes.startsWith("no"));
+    assertTrue(List.of(filesystemTypes.substring(2).split(",")).containsAll(List.of("nfs", "nfs4", "cifs")));
+  }
 }

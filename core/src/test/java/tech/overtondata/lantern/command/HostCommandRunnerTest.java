@@ -86,6 +86,16 @@ class HostCommandRunnerTest {
   }
 
   @Test
+  void aMissingPromptProgramIsAFailedUnlock() {
+    RootPrompt missingPrompt = new RootPrompt(List.of("no-such-prompt"), 126);
+    RootFailedException failure =
+        assertThrows(
+            RootFailedException.class,
+            () -> openRunner(missingPrompt, 30).runAsRoot(List.of(Command.of("true"))));
+    assertTrue(failure.getMessage().contains("no-such-prompt"));
+  }
+
+  @Test
   void aSlowCommandStopsAfterTheLimit() throws Exception {
     assertTrue(openRunner(GRANTED, 1).run(Command.of("sleep", "5")).timedOut());
   }

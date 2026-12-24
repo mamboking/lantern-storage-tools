@@ -28,6 +28,7 @@ import tech.overtondata.lantern.command.Command;
 import tech.overtondata.lantern.command.CommandOutput;
 import tech.overtondata.lantern.command.HostAccessException;
 import tech.overtondata.lantern.command.PromptCancelledException;
+import tech.overtondata.lantern.command.ReadCommands;
 import tech.overtondata.lantern.command.RootFailedException;
 import tech.overtondata.lantern.sample.SampleRunner;
 import tech.overtondata.lantern.view.PlaceTile;
@@ -179,6 +180,15 @@ class StorageSessionTest {
     SessionState secondRead = session.unlock().join();
     assertEquals(2, promptRunner.rootCallCount());
     assertEquals(Optional.of(LocalTime.of(14, 3)), secondRead.unlockedAt());
+  }
+
+  @Test
+  void anUnlockReadsTheDisksAgainFirst() {
+    session.refresh().join();
+    promptRunner.with(ReadCommands.LSBLK, 0, "{\"blockdevices\": []}", "");
+    SessionState unlocked = session.unlock().join();
+    assertTrue(unlocked.storageView().groups().isEmpty());
+    assertEquals(0, promptRunner.rootCallCount());
   }
 
   @Test

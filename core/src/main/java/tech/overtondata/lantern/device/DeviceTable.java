@@ -8,20 +8,31 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import tech.overtondata.lantern.command.OutputNotUnderstoodException;
+import tech.overtondata.lantern.model.Problem;
 import tech.overtondata.lantern.model.Usage;
 
-/** All block devices and all mounted filesystems of the computer. */
-public record DeviceTable(List<Device> devices, List<MountEntry> mounts) {
+/**
+ * All block devices and all mounted filesystems of the computer.
+ *
+ * @param mountsProblem the reason why the app does not know what is mounted, and otherwise empty
+ */
+public record DeviceTable(
+    List<Device> devices, List<MountEntry> mounts, Optional<Problem> mountsProblem) {
   private static final ObjectMapper JSON_READER = new ObjectMapper();
   private static final int START_UNIT_BYTES = 512;
 
   public DeviceTable {
     devices = List.copyOf(devices);
     mounts = List.copyOf(mounts);
+  }
+
+  public DeviceTable(List<Device> devices, List<MountEntry> mounts) {
+    this(devices, mounts, Optional.empty());
   }
 
   /** Reads the output of {@code lsblk}, which repeats a device below each of its parents. */

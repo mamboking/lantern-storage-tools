@@ -68,7 +68,13 @@ public final class HostCommandRunner implements CommandRunner {
       words.addAll(command.words());
     }
     // The process inherits the standard input, because sudo reads the password from the terminal.
-    ProcessEnd processEnd = start(words, ProcessBuilder.Redirect.INHERIT);
+    ProcessEnd processEnd;
+    try {
+      processEnd = start(words, ProcessBuilder.Redirect.INHERIT);
+    } catch (HostAccessException e) {
+      // The app already read without root, so only the program for the prompt is missing.
+      throw new RootFailedException(e.getMessage());
+    }
     if (processEnd.exitCode() == rootPrompt.cancelledExitCode()) {
       throw new PromptCancelledException();
     }

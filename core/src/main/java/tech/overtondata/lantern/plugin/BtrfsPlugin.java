@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import tech.overtondata.lantern.command.Command;
 import tech.overtondata.lantern.command.ReadCommands;
 import tech.overtondata.lantern.device.Device;
@@ -25,17 +26,30 @@ public final class BtrfsPlugin implements StoragePlugin {
 
   @Override
   public List<Command> rootCommands(DeviceTable deviceTable) {
-    List<Command> rootCommands = new ArrayList<>();
-    for (String uuid : devicesByUuidMap(deviceTable).keySet()) {
-      mountsOf(uuid, deviceTable).stream()
-          .findFirst()
-          .ifPresent(
-              mount -> {
-                rootCommands.add(ReadCommands.btrfsSubvolumes(mount.mountPoint()));
-                rootCommands.add(ReadCommands.btrfsUsage(mount.mountPoint()));
-              });
-    }
-    return rootCommands;
+    return devicesByUuidMap(deviceTable).keySet().stream()
+        .flatMap(uuid -> rootCommands(uuid, deviceTable).stream())
+        .toList();
+  }
+
+  /** The commands name a mount point, so the same filesystem must still be mounted there. */
+  @Override
+  public List<Command> stillValid(DeviceTable whenRead, DeviceTable now) {
+    return devicesByUuidMap(now).keySet().stream()
+        .flatMap(
+            uuid ->
+                rootCommands(uuid, now).stream().filter(rootCommands(uuid, whenRead)::contains))
+        .toList();
+  }
+
+  private static List<Command> rootCommands(String uuid, DeviceTable deviceTable) {
+    return mountsOf(uuid, deviceTable).stream()
+        .limit(1)
+        .map(MountEntry::mountPoint)
+        .flatMap(
+            mountPoint ->
+                Stream.of(
+                    ReadCommands.btrfsSubvolumes(mountPoint), ReadCommands.btrfsUsage(mountPoint)))
+        .toList();
   }
 
   @Override

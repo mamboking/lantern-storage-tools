@@ -5,7 +5,7 @@
   "outputFile" : "01-lsblk.txt",
   "errorText" : ""
 }, {
-  "words" : [ "findmnt", "--json", "--bytes", "--real", "--output", "TARGET,SOURCE,FSTYPE,UUID,FSROOT,OPTIONS,SIZE,USED,AVAIL,MAJ:MIN" ],
+  "words" : [ "findmnt", "--json", "--bytes", "--real", "--types", "nonfs,nfs4,cifs,smb3,smbfs,ceph,glusterfs,9p,afs,davfs,fuse.sshfs,fuse.rclone,fuse.s3fs,fuse.ceph,fuse.glusterfs,fuse.davfs", "--output", "TARGET,SOURCE,FSTYPE,UUID,FSROOT,OPTIONS,SIZE,USED,AVAIL,MAJ:MIN" ],
   "root" : false,
   "exitCode" : 0,
   "outputFile" : "02-findmnt.txt",

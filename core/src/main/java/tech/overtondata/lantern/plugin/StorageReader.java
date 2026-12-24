@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import tech.overtondata.lantern.command.Command;
 import tech.overtondata.lantern.command.CommandOutput;
@@ -58,15 +59,18 @@ public final class StorageReader {
   }
 
   /** Asks for the password once, and runs all commands that need root. */
-  public List<CommandOutput> readAsRoot(BaseReading baseReading)
+  public RootReading readAsRoot(BaseReading baseReading)
       throws InterruptedException, PromptCancelledException, RootFailedException {
     List<Command> rootCommands = rootCommands(baseReading.deviceTable());
-    return rootCommands.isEmpty() ? List.of() : commandRunner.runAsRoot(rootCommands);
+    return new RootReading(
+        baseReading.deviceTable(),
+        rootCommands.isEmpty() ? List.of() : commandRunner.runAsRoot(rootCommands));
   }
 
-  /** Builds the picture. Empty root outputs mean that the details are locked. */
-  public Picture assemble(BaseReading baseReading, List<CommandOutput> rootOutputs) {
+  /** Builds the picture. Without a root reading, the details are locked. */
+  public Picture assemble(BaseReading baseReading, Optional<RootReading> rootReading) {
     DeviceTable deviceTable = baseReading.deviceTable();
+    List<CommandOutput> rootOutputs = validOutputs(baseReading, rootReading);
     CommandOutputs outputs =
         new CommandOutputs(
             Stream.concat(baseReading.commandOutputs().stream(), rootOutputs.stream()).toList());
@@ -83,12 +87,38 @@ public final class StorageReader {
     return draft.finish();
   }
 
-  /** The hint of each plug-in that can show more places after the unlock. */
-  public String lockedPlacesHint(BaseReading baseReading) {
+  /** Leaves out the output that belongs to a disk which is no longer in its place. */
+  private List<CommandOutput> validOutputs(
+      BaseReading baseReading, Optional<RootReading> optionalReading) {
+    if (optionalReading.isEmpty()) {
+      return List.of();
+    }
+    RootReading rootReading = optionalReading.get();
+    Set<Command> validCommands =
+        plugins.stream()
+            .flatMap(
+                plugin ->
+                    plugin
+                        .stillValid(rootReading.deviceTable(), baseReading.deviceTable())
+                        .stream())
+            .collect(Collectors.toSet());
+    return rootReading.commandOutputs().stream()
+        .filter(rootOutput -> validCommands.contains(rootOutput.command()))
+        .toList();
+  }
+
+  /** The hint of each plug-in that still has locked details and can show more places. */
+  public String lockedPlacesHint(BaseReading baseReading, Optional<RootReading> rootReading) {
+    Set<Command> knownCommands =
+        validOutputs(baseReading, rootReading).stream()
+            .map(CommandOutput::command)
+            .collect(Collectors.toSet());
     return String.join(
         " ",
         plugins.stream()
-            .filter(plugin -> !plugin.rootCommands(baseReading.deviceTable()).isEmpty())
+            .filter(
+                plugin ->
+                    !knownCommands.containsAll(plugin.rootCommands(baseReading.deviceTable())))
             .map(StoragePlugin::lockedPlacesHint)
             .filter(hint -> !hint.isEmpty())
             .toList());
@@ -121,12 +151,16 @@ public final class StorageReader {
   private static DeviceTable readDeviceTable(
       List<CommandOutput> commandOutputs, List<Problem> problems) {
     CommandOutputs outputs = new CommandOutputs(commandOutputs);
-    return new DeviceTable(
-        read(outputs.of(ReadCommands.LSBLK), DeviceTable::parseDevices, problems),
+    List<Device> devices =
+        read(outputs.of(ReadCommands.LSBLK), DeviceTable::parseDevices, problems);
+    List<Problem> mountsProblems = new ArrayList<>();
+    List<MountEntry> mounts =
         read(
-            outputs.of(ReadCommands.FINDMNT).filter(mounts -> !nothingMounted(mounts)),
+            outputs.of(ReadCommands.FINDMNT).filter(mountsOutput -> !nothingMounted(mountsOutput)),
             DeviceTable::parseMounts,
-            problems));
+            mountsProblems);
+    problems.addAll(mountsProblems);
+    return new DeviceTable(devices, mounts, mountsProblems.stream().findFirst());
   }
 
   /** The tool findmnt ends with 1 and prints nothing if it finds no mount. */
@@ -179,7 +213,7 @@ public final class StorageReader {
             .filter(device -> !hiddenPaths.contains(device.path()))
             .map(device -> device.withoutParents(hiddenPaths))
             .toList();
-    return new DeviceTable(visibleDevices, deviceTable.mounts());
+    return new DeviceTable(visibleDevices, deviceTable.mounts(), deviceTable.mountsProblem());
   }
 
   private static boolean isHidden(Device device) {
@@ -214,6 +248,7 @@ public final class StorageReader {
               .mounts(MountFacts.visibleMounts(mounts))
               .gauges(MountFacts.filesystemGauges(mounts))
               .placeKey(mounts.isEmpty() ? "" : device.uuid() + ":")
+              .problem(deviceTable.mountsProblem())
               .build());
       for (Device child : deviceTable.children(device.path())) {
         draft

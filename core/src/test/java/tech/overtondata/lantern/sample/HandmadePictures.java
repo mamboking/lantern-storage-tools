@@ -20,7 +20,13 @@ public final class HandmadePictures {
   private HandmadePictures() {}
 
   public static List<Picture> all() {
-    return List.of(stratis(), raid(), zfs(), encryptionOnBothSides(), bootAndBtrfsOnTwoDisks());
+    return List.of(
+        stratis(),
+        raid(),
+        zfs(),
+        encryptionOnBothSides(),
+        encryptionInBothOrders(),
+        bootAndBtrfsOnTwoDisks());
   }
 
   public static Picture stratis() {
@@ -81,6 +87,25 @@ public final class HandmadePictures {
     draft.add("lv", Role.VOLUME, "Logical volume", "secret", "vg");
     draft.add("luks-volume", Role.ENCRYPTION, "Encryption", "LUKS encryption", "lv");
     draft.addPlace("ext4", "Filesystem", "/srv/secret", "luks-volume");
+    return draft.finish();
+  }
+
+  /** The first partition has LVM on encryption. The second one has encryption on LVM. */
+  public static Picture encryptionInBothOrders() {
+    HandmadePictures draft = new HandmadePictures();
+    draft.add("/dev/sda", Role.DISK, "Disk", "Disk sda");
+    draft.add("/dev/sda1", Role.PARTITION, "Partition", "Partition 1", "/dev/sda");
+    draft.add("/dev/sda2", Role.PARTITION, "Partition", "Partition 2", "/dev/sda");
+    draft.add("luks1", Role.ENCRYPTION, "Encryption", "LUKS encryption", "/dev/sda1");
+    draft.add("pv1", Role.POOL_MEMBER, "Physical volume", "Physical volume", "luks1");
+    draft.add("vg1", Role.POOL, "Volume group", "vg1", "pv1");
+    draft.add("lv1", Role.VOLUME, "Logical volume", "lv1", "vg1");
+    draft.addPlace("ext4", "Filesystem", "/srv/one", "lv1");
+    draft.add("pv2", Role.POOL_MEMBER, "Physical volume", "Physical volume", "/dev/sda2");
+    draft.add("vg2", Role.POOL, "Volume group", "vg2", "pv2");
+    draft.add("lv2", Role.VOLUME, "Logical volume", "lv2", "vg2");
+    draft.add("luks2", Role.ENCRYPTION, "Encryption", "LUKS encryption", "lv2");
+    draft.addPlace("xfs", "Filesystem", "/srv/two", "luks2");
     return draft.finish();
   }
 
