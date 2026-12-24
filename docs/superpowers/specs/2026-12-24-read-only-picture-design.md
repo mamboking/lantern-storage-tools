@@ -1,9 +1,11 @@
 # Stage one: the read-only picture
 
-Date: 2026-12-24. Status: waiting for approval.
+Date: 2026-12-24. Status: approved by the owner on 2026-12-24.
 
-Points marked "(call)" are choices that the writer made. The project owner did
-not discuss them. Read those points first.
+Points marked "(call)" are choices that the writer made. The owner approved them
+with the document.
+
+Next step: write the implementation plan for stage one.
 
 ## Why
 
@@ -12,7 +14,9 @@ owner must search the man pages for the right commands. This happened with
 btrfs and it happens now with LVM.
 
 Lantern Storage removes that search. The name comes from the project folder
-(call). It is not only "Lantern", because a known VPN app has that name. It is an open source GNOME app. Stage one shows the storage of the computer.
+(call). It is not only "Lantern", because a known VPN app has that name.
+
+It is an open source GNOME app. Stage one shows the storage of the computer.
 Later stages add snapshots, then new disks, new volumes and more space.
 
 ## Goals
