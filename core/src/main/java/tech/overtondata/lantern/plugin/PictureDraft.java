@@ -39,7 +39,9 @@ public final class PictureDraft {
   }
 
   public void addProblem(Problem problem) {
-    problems.add(problem);
+    if (!problems.contains(problem)) {
+      problems.add(problem);
+    }
   }
 
   /** Says that a plug-in knows this device. An item with the device path as ID does the same. */

@@ -44,6 +44,30 @@ public record Item(
     return !mounts.isEmpty();
   }
 
+  /** The same item, but it sits on another item instead of the old one. */
+  public Item withBelowReplaced(String oldId, String newId) {
+    return toBuilder()
+        .below(below.stream().map(id -> id.equals(oldId) ? newId : id).toList())
+        .build();
+  }
+
+  /** A builder that starts with all facts of this item. */
+  public Builder toBuilder() {
+    return builder(id, role, layerName, name)
+        .address(address)
+        .technology(technology)
+        .sizeBytes(sizeBytes)
+        .below(below)
+        .gauges(gauges)
+        .details(details)
+        .mounts(mounts)
+        .snapshots(snapshots)
+        .snapshotOf(snapshotOf)
+        .placeKey(placeKey)
+        .shortText(shortText)
+        .problem(problem);
+  }
+
   public static Builder builder(String id, Role role, String layerName, String name) {
     return new Builder(id, role, layerName, name);
   }

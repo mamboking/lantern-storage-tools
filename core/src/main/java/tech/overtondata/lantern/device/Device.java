@@ -3,6 +3,7 @@ package tech.overtondata.lantern.device;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.Set;
 
 /**
  * A block device from {@code lsblk}. A missing text is empty.
@@ -28,4 +29,26 @@ public record Device(
     String vendor,
     String connection,
     String deviceNumber,
-    List<String> parentPaths) {}
+    List<String> parentPaths) {
+
+  /** The same device, without the links to these parents. */
+  public Device withoutParents(Set<String> removedPaths) {
+    return new Device(
+        path,
+        name,
+        type,
+        sizeBytes,
+        startBytes,
+        contentType,
+        uuid,
+        label,
+        partitionNumber,
+        partitionType,
+        partitionTableType,
+        model,
+        vendor,
+        connection,
+        deviceNumber,
+        parentPaths.stream().filter(parentPath -> !removedPaths.contains(parentPath)).toList());
+  }
+}
