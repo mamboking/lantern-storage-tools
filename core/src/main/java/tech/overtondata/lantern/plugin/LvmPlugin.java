@@ -25,5 +25,7 @@ public final class LvmPlugin implements StoragePlugin {
   }
 
   @Override
-  public void addItems(DeviceTable deviceTable, CommandOutputs outputs, PictureDraft draft) {}
+  public void addItems(DeviceTable deviceTable, CommandOutputs outputs, PictureDraft draft) {
+    new LvmPicture(deviceTable, outputs, draft).addItems();
+  }
 }

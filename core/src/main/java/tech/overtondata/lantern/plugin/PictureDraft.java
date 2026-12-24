@@ -38,6 +38,10 @@ public final class PictureDraft {
     return Optional.ofNullable(itemsMap.get(id));
   }
 
+  List<Item> items() {
+    return List.copyOf(itemsMap.values());
+  }
+
   public void addProblem(Problem problem) {
     if (!problems.contains(problem)) {
       problems.add(problem);
