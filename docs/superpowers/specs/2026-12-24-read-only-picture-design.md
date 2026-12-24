@@ -5,7 +5,8 @@ Date: 2026-12-24. Status: approved by the owner on 2026-12-24.
 Points marked "(call)" are choices that the writer made. The owner approved them
 with the document.
 
-Next step: write the implementation plan for stage one.
+Next step: the owner reviews the plan in
+`docs/superpowers/plans/2026-12-24-read-only-picture.md`.
 
 ## Why
 
