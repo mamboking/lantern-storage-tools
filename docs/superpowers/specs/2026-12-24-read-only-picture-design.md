@@ -30,6 +30,7 @@ Later stages add snapshots, then new disks, new volumes and more space.
 - Stage one does not change storage. It has no buttons for later stages.
 - Stage one does not support Stratis, software RAID or ZFS. It shows them as
   "not supported yet".
+  "Room for other technologies" explains how we prepare for them.
 - The app does not load plug-ins from outside its own package.
 
 ## What makes it a failure
@@ -121,14 +122,20 @@ The user can rename a place on its page. The name changes only in the app. The
 app stores it in its own data folder, under the UUID of the filesystem and the
 path of the subvolume (call).
 
+The order of the tiles is Home, System, all other places by name, and then the
+`/boot` places (call).
+
 ### What counts as a place (call)
 
-- A mounted filesystem is a place, except `/boot` and `/boot/efi`. Those two
-  appear only in the map.
+- Every mounted filesystem on a disk of this computer is a place. This includes
+  `/boot`, `/boot/efi` and USB disks.
+- Network folders and temporary filesystems in memory are not places, because
+  no disk of this computer holds them.
 - A filesystem that is not mounted appears only in the map, as "Not mounted".
 - A btrfs subvolume is a place if it is mounted, or if it is directly inside a
   mounted btrfs folder.
-- A snapshot is never a place. It appears on the page of its origin.
+- A snapshot appears on the page of its origin. It is a place only while it is
+  mounted, and its tile then says "Snapshot".
 - The map shows all other subvolumes as one box, for example "214 other
   subvolumes". Container tools can create hundreds of them.
 - The app hides optical drives, empty card readers and compressed memory swap.
@@ -141,8 +148,18 @@ cases:
 - The data or the metadata of a thin pool is 80% full or more.
 - A filesystem is 90% full or more.
 
-A danger appears on the item, and on the line of its group. There is no
-separate section for hints.
+A place is in danger if its own filesystem is almost full. It is also in danger
+if the thin pool below it is almost full, because a full pool stops all writes
+to the place (call).
+
+The fullness of a thin pool needs root. Before the user unlocks the details, a
+place on a thin pool says "Unlock to see how full the pool is". Without this
+text, the tile looks safe when the app does not know.
+
+The tile of a place in danger has a yellow background. It also says why, for
+example "The pool is almost full: 82%". The color must be readable in the light
+and the dark style. A danger also appears on the item in the map, and on the
+line of its group. There is no separate section for hints.
 
 ## Locked details
 
@@ -184,6 +201,24 @@ The project has two Maven modules (call):
 
 If Java-GI fails us, we replace only `app`.
 
+### Other front ends
+
+A terminal app and a KDE app are possible later. Stage one does not build them,
+but `core` must be ready for them:
+
+- `core` decides what the screens say: the names, the order, the usage texts and
+  the dangers. A front end only draws them.
+- `core` reads storage in the background and gives a finished picture to the
+  front end. It does not know the event loop of GTK.
+- The front end chooses how to ask for the password. The GNOME app uses
+  `pkexec`. A terminal app can use `sudo`.
+- `core` can print the picture as plain text (call). The virtual machine test
+  uses this. It also proves that `core` works without GNOME.
+
+A terminal app can use `core` directly. A KDE app needs Java bindings for Qt, or
+a separate program that reads the picture as JSON. We did not examine either
+one.
+
 ### The model
 
 A picture has groups. A group has items, and each item names the items that it
@@ -191,8 +226,8 @@ sits on. This makes a graph, because a pool can sit on several disks and carry
 several volumes.
 
 Each item has a role and a native layer name. The roles are a closed list:
-disk, partition, encryption, pool member, pool, volume, filesystem, unused
-space and unsupported. A sealed Java type makes the compiler reject a screen
+disk, partition, encryption, array, pool member, pool, volume, filesystem,
+unused space and unsupported. A sealed Java type makes the compiler reject a screen
 that forgets a role.
 
 Each fact has one of three states: known, locked or not available. A screen
@@ -220,6 +255,31 @@ devices that `basic` marks as `LVM2_member` or `btrfs`.
 
 Most btrfs commands cannot give JSON. The `btrfs` plug-in reads their text, so
 it needs more test samples than the others.
+
+### Room for other technologies
+
+A new technology needs one new plug-in and its entries in the list of permitted
+commands. It must not need a change to the screens or to the other plug-ins.
+These rules make that possible:
+
+- The plug-in gives the native layer names and their order. The screens contain
+  no layer name of any technology.
+- An item can sit on any number of items of any role. For example, LVM can sit
+  on a RAID array, and an ordinary filesystem can sit on a ZFS volume.
+- The order of the plug-ins does not matter, except that `basic` runs first.
+- The app does not expect a layer to exist. In Stratis, encryption is a fact of
+  the pool and not a layer.
+
+| Technology | How it fits the roles |
+|---|---|
+| Stratis | Disk, pool, filesystem |
+| Software RAID | Disk, partition, pool member, array, and then any other layer |
+| ZFS | Disk, array (for example a mirror), pool, volume or filesystem |
+
+The role "array" is in the model from the start for this reason, although no
+plug-in uses it in stage one. A test builds these three pictures by hand and
+makes sure that `core` prepares them for the screens. This proves the shape. It
+does not prove the commands of these technologies, which we did not examine.
 
 Three details matter for the reader of the output:
 
@@ -249,14 +309,34 @@ Only the command runner starts processes. It does these jobs:
   name or a path.
 - It stops a command after 30 seconds (call). The time at the password prompt
   does not count.
+- For "Unlock details", the runner makes one `pkexec` call. That call starts a
+  small fixed script. The script runs all root commands in order and returns the
+  exit code and the output of each one. If one command fails, the others still
+  run.
 
-For "Unlock details", the runner makes one `pkexec` call. That call starts a
-small fixed script. The script runs all root commands in order and returns the
-exit code and the output of each one. If one command fails, the others still
-run.
+### Protection of real storage
 
-The runner has a fixed list of permitted read commands. It rejects every other
-command. This list is the safety limit of stage one.
+The command runner has a required parameter, the storage access. The code that
+creates a runner must always choose a value, because there is no default.
+
+| Storage access | What the runner permits |
+|---|---|
+| `READ_ONLY` | Only commands on the list of read commands |
+| `TEST_DISKS` | Also commands that change storage, but only on test disks |
+| `ALL` | Also commands that change real disks, after the user approves the plan |
+
+Stage one builds the parameter and `READ_ONLY` only. The runner rejects every
+command that is not on the list of read commands. No code in stage one can
+change storage.
+
+Stage two adds the other two values, with these rules (call):
+
+- A person who starts the app from the source code gets `READ_ONLY`, unless a
+  start option asks for more. Only the released app starts with `ALL`.
+- `TEST_DISKS` works only inside a virtual machine, and only on disks with a
+  serial number that starts with `LANTERN-`. The runner tests both conditions
+  before each command. If one is false, it rejects the command.
+- Automatic tests never use `ALL`.
 
 ## When something goes wrong
 
@@ -274,9 +354,7 @@ command. This list is the safety limit of stage one.
 
 ## Look and access
 
-- The app follows the GNOME Human Interface Guidelines. If the owner adds
-  `champ-ui-guidelines.md`, we compare the screens with it before we build
-  them.
+- The app follows the GNOME Human Interface Guidelines.
 - The app supports the light and the dark style through libadwaita.
 - A person can use every function with only the keyboard.
 - Each box in the map has a label for screen readers, with its layer, its name
@@ -294,15 +372,31 @@ command. This list is the safety limit of stage one.
 - The application ID is still open. It must match an account or a domain that
   the owner controls. We need it before the first public release.
 
+### Run it without Flatpak
+
+Each release also has an archive with the jar files. The README explains how to
+run them with an installed Java. There is no start script. The instructions name
+these needs:
+
+- Java 25 or newer
+- GTK 4 and libadwaita, with the oldest versions that we tested
+- The `java` command with the option `--enable-native-access=ALL-UNNAMED`
+
+Outside a Flatpak, the command runner starts the tools directly. It finds out by
+itself where it runs.
+
 ## Tests
 
 - **Plug-ins:** Tests use saved output of the real tools. The samples cover
   each setup in the mockup, a full pool, a locked LUKS device, a missing tool
   and broken output. We replace serial numbers and UUIDs before we commit a
   sample.
-- **Safety:** A test makes sure that the runner rejects a command that is not on
-  the list. Another test makes sure that each plug-in uses only listed
+- **Safety:** A test makes sure that a `READ_ONLY` runner rejects a command that
+  is not on the list. Another test makes sure that each plug-in uses only listed
   commands.
+- **Other technologies:** A test builds a Stratis, a RAID and a ZFS picture by
+  hand, as "Room for other technologies" describes.
+- **Without Flatpak:** We follow the README instructions on this computer.
 - **Screens:** The logic that chooses names, dangers and lines is in `core`, so
   that tests need no window.
 - **Real storage:** A script prepares a Fedora virtual machine with virtual

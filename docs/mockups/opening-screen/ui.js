@@ -6,8 +6,10 @@ const esc = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const setup = () => SETUPS[setupKey];
 const allItems = () => setup().groups.flatMap(group => group.items.map(item => Object.assign(item, { group })));
 const byId = id => allItems().find(item => item.id === id);
-const places = () => allItems().filter(item => item.place);
+const placeOrder = item => item.place === 'Home' ? 0 : item.place === 'System' ? 1 : item.dev.startsWith('/boot') ? 3 : 2;
+const places = () => allItems().filter(item => item.place).sort((one, two) => placeOrder(one) - placeOrder(two) || one.place.localeCompare(two.place));
 const below = item => { const seen = new Set(); const walk = current => current.on.forEach(id => { if (!seen.has(id)) { seen.add(id); walk(byId(id)); } }); walk(item); return allItems().filter(other => seen.has(other.id)).sort((one, two) => one.group.layers.indexOf(one.layer) - two.group.layers.indexOf(two.layer)); };
+const danger = item => { const full = [item, ...below(item)].find(each => each.warn); return full ? `The ${full.pool ? 'pool' : 'filesystem'} is almost full: ${Math.round(full.used * 100)}%` : ''; };
 const listName = item => item.free ? item.sub + ' on ' + item.group.title : item.name === item.layer ? item.layer + ' on ' + item.dev.replace(/^\/dev\/(mapper\/)?/, '').replace(/^(luks-[0-9a-f]{8})-.*/, '$1…') : item.name;
 const above = item => allItems().filter(other => below(other).includes(item));
 const usage = item => item.used === undefined ? `<span class="dim small">${esc(item.shares || item.sub)}</span>` :

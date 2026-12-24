@@ -20,6 +20,10 @@ storage at a glance, and take a snapshot or add a disk without a man page.
 - The app asks for the password once for each plan. It asks at most once in
   each session to unlock the details that need root.
 - A plan runs as a separate process and continues if the app closes.
+- The command runner has a required parameter that protects real storage. It
+  permits only reading, only test disks, or all disks.
+- A terminal app or a KDE app must be possible later. Stratis, RAID and ZFS must
+  fit with one new plug-in each.
 - If a step fails, the app stops, reads the real state and offers a new plan.
 - A passphrase never appears in a command. The system journal records commands.
 - The first version supports btrfs, and thin LVM with ext4 or xfs. It offers
@@ -40,7 +44,8 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 - A line has the name of the disk if there is one disk. It has the name of the
   pool if there are several disks.
 - There is no "Worth knowing" section. A danger, such as a pool that is almost
-  full, appears on the item itself.
+  full, appears on the item itself. A place in danger has a yellow background.
+- Every mounted filesystem on a disk of this computer is a place.
 
 ## Order of work
 
