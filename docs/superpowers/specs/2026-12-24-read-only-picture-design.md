@@ -11,8 +11,8 @@ The owner inspects or changes storage only a few times a year. Each time, the
 owner must search the man pages for the right commands. This happened with
 btrfs and it happens now with LVM.
 
-Lantern (call: the name comes from the project folder) removes that search. It
-is an open source GNOME app. Stage one shows the storage of the computer.
+Lantern Storage removes that search. The name comes from the project folder
+(call). It is not only "Lantern", because a known VPN app has that name. It is an open source GNOME app. Stage one shows the storage of the computer.
 Later stages add snapshots, then new disks, new volumes and more space.
 
 ## Goals
@@ -369,8 +369,11 @@ Stage two adds the other two values, with these rules (call):
 - The license is GPL 3 or later. The owner saw this proposal and had no
   objection.
 - We use Java-GI 1.0.0-RC3 and move to 1.0.0 when it is available.
-- The application ID is still open. It must match an account or a domain that
-  the owner controls. We need it before the first public release.
+- The application ID is `tech.overtondata.LanternStorage`. The owner controls the
+  domain `overtondata.tech`. The Java packages start with
+  `tech.overtondata.lantern` (call).
+- To get the "verified" mark on Flathub, the owner places a small file on the
+  website of the domain. This is a task for the first public release.
 
 ### Run it without Flatpak
 
