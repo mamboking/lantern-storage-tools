@@ -47,6 +47,19 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
   full, appears on the item itself. A place in danger has a yellow background.
 - Every mounted filesystem on a disk of this computer is a place.
 
+## Decisions in the plan of stage one
+
+- `Role` is an enum and `Fact` is a sealed type. The compiler rejects a `switch` expression that forgets a case for both. The rule is: no `default` branch in a switch over either one.
+- `core` works out the order of the layers from what sits on what. A plug-in gives the layer names and the links. A fixed order cannot show both "LVM on encryption" and "encryption on LVM".
+- A plug-in has no separate list of tools. The first word of each command names the tool, and exit code 127 shows that it is missing.
+- All percentages round down. A place at 89.6% shows 89%, so a text of 90% always comes with the warning.
+- Loop devices are hidden, because they are files and not disks.
+- A mounted ZFS dataset has no block device in `lsblk`. It appears as a place in a group of its own, with the technology "Not supported yet".
+- The app loads the Java class `GLib` first. Java-GI 1.0.0-RC3 can stop forever at the start if two
+  threads load its classes at the same time.
+- Loop devices and other hidden devices leave the picture before the plug-ins run. Storage inside a
+  file on a disk does not appear.
+
 ## Order of work
 
 1. The read-only picture

@@ -1,0 +1,56 @@
+# Results of stage one
+
+Date: 2026-12-24. This file compares the first version with the section "Ready when" of the
+[design](superpowers/specs/2026-12-24-read-only-picture-design.md).
+
+## The picture is correct
+
+**This computer, before "Unlock details".** The screens show the same disks, partitions, volumes
+and mount points as `lsblk`, and the same sizes and percentages as `findmnt`. The Samsung disk has
+429 GiB that no partition uses.
+
+**This computer, after "Unlock details".** The saved output of the real tools gives the expected
+picture: `vg0` is full, and `thinbkup_pool` is 34% full. Nobody tested the password prompt in the
+finished app yet.
+
+**The virtual machine.** The app ran inside the machine, before and with `--unlock`. Each place,
+layer, size and snapshot matched the output of `lsblk`, `lvs`, `vgs`, `pvs`, `df` and `btrfs`. The
+warning for the pool at 82% appeared.
+
+The percentages can differ from `df` in two ways. The app rounds down, and `df` rounds up. For
+ext4, `df` also leaves out the space that is reserved for the administrator. For example, `/boot`
+shows 26% in the app and 29% in `df`.
+
+## The first picture appears in less than two seconds
+
+The Flatpak needed 1.48 to 1.49 seconds in three starts. It uses 193 MB of memory. Without the
+two memory options it used 278 MB.
+
+## All tests pass
+
+`mvn -B test` runs 134 tests. All pass.
+
+## The owner can answer three questions
+
+The owner did not answer the questions yet: which place is the fullest, which disks hold a place,
+and where unused space is.
+
+## What else was tested
+
+- The Tab key reaches all 45 boxes of the sample `virtual-machine`. The connected boxes light up.
+- After a change of the storage, the scroll position, the open lines and the focus stay.
+- Three clicks on "Unlock details" open one prompt. A canceled prompt shows no message.
+- If a disk disappears while its page is open, the app returns to the opening screen.
+- A new name of a place is still there after a restart.
+- Without its permission, the Flatpak shows the command that gives the permission back.
+- With 5,000 btrfs snapshots, the app uses 27 MB of its limit of 64 MB for Java data.
+
+These tests used a throwaway program that is not in the project.
+
+## What nobody tested
+
+- The password prompt of the finished app, and `PrintPicture --unlock` with a password for `sudo`
+- The screen reader Orca. Only the code sets the names for it.
+- Another distribution, or older versions of GTK and libadwaita
+- That `vm/setup-storage.sh` stops on a real computer. The rules for this work do not allow a start
+  of that script outside the virtual machine.
