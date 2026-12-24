@@ -1,0 +1,25 @@
+:root{--bg:#fafafb;--card:#fff;--side:#ebebed;--line:#d8d8dc;--text:#222226;--dim:#5e5e66;--accent:#1c71d8;--soft:#e3eefb;--warn:#c64600;--rail:#e4e4e8}
+@media(prefers-color-scheme:dark){:root{--bg:#222226;--card:#36363a;--side:#2e2e32;--line:#4a4a50;--text:#fff;--dim:#b8b8c0;--accent:#78aeed;--soft:#2d4159;--warn:#ff938c;--rail:#4a4a50}}
+*{box-sizing:border-box;margin:0}body{font:15px/1.45 "Adwaita Sans",Cantarell,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.switch{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.5rem 1rem;background:var(--side);border-bottom:1px solid var(--line);font-size:.85rem}
+.switch b{margin-right:.4rem}.switch span{color:var(--dim)}
+.btn{background:var(--rail);border:0;border-radius:9px;padding:.42rem .85rem;font-weight:600}.btn.on,.btn.main{background:var(--accent);color:var(--bg)}
+.btn.flat{background:none;color:var(--accent);padding:.3rem .5rem}.btn[disabled]{opacity:.5;cursor:default}
+header.app{display:flex;justify-content:space-between;align-items:center;padding:.55rem 1rem;border-bottom:1px solid var(--line)}header.app h1{font-size:1rem}
+header.app div{min-width:130px}header.app div:last-child{text-align:right}
+main{padding:1.4rem}.page{max-width:880px;margin:auto}.dim{color:var(--dim)}.small{font-size:.85rem}.warn{color:var(--warn)}
+h2{font-size:1.05rem;margin:1.6rem 0 .6rem}h2:first-child{margin-top:0}.big{font-size:1.6rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}.rows>*{display:flex;width:100%;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 1rem;border:0;border-top:1px solid var(--line);background:none;text-align:left}.rows>*:first-child{border-top:0}
+button.row:hover,button.tile:hover{background:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem}.tile{padding:.9rem 1rem;text-align:left;display:flex;flex-direction:column;gap:.2rem}.tile b{font-size:1.05rem}
+.meter{display:block;height:8px;border-radius:4px;background:var(--rail);overflow:hidden;margin:.3rem 0}.meter i{display:block;height:100%;background:var(--accent)}.meter i.high{background:var(--warn)}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}.why{margin:.4rem 0}
+details>summary{cursor:pointer;padding:.7rem 1rem;display:flex;justify-content:space-between;gap:1rem;list-style:none}details>summary::before{content:'▸';color:var(--dim)}details[open]>summary::before{content:'▾'}details>summary>span:first-of-type{flex:1}
+.stack details{border-top:1px solid var(--line)}.stack details:first-child{border-top:0}.inner{padding:0 1rem 1rem 2.2rem}
+dl.facts div{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid var(--line)}dl.facts dt{color:var(--dim)}dl.facts dd{text-align:right}
+dialog{margin:auto;width:min(640px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);padding:1.4rem}dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog ol{padding-left:1.4rem;margin:1rem 0}dialog li{margin-bottom:.8rem}code{display:block;font:13px/1.4 "Adwaita Mono",monospace;background:var(--side);border-radius:6px;padding:.35rem .6rem;margin-top:.2rem;overflow-wrap:anywhere}
+input[type=range]{width:100%;accent-color:var(--accent)}label.src{display:flex;gap:.7rem;padding:.8rem 1rem;margin:.6rem 0}
+.layer{display:grid;grid-template-columns:135px 1fr;gap:.8rem;align-items:center;margin-bottom:.35rem;min-width:620px}.cells{display:grid;gap:.35rem}.cell{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:.4rem .65rem;text-align:left;min-width:0;overflow:hidden}.cell:hover{border-color:var(--accent)}.cell.path{border-color:var(--accent);background:var(--soft)}.cell.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}.cell.on .dim,.cell.on .warn{color:inherit}.cell.free{border-style:dashed}.cell b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.maprow>summary{padding:.85rem 1rem}.maprow .map-in{padding:.3rem 1rem 1rem;overflow-x:auto}.cell:focus-visible{outline-offset:-2px}
