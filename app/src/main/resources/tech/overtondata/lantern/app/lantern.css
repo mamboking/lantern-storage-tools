@@ -1,0 +1,39 @@
+.place {
+  padding: 14px 16px;
+}
+
+.map-box {
+  padding: 6px 10px;
+  border: 1px solid alpha(currentColor, 0.15);
+  border-radius: 8px;
+}
+
+.map-box.unused {
+  border-style: dashed;
+  border-color: alpha(currentColor, 0.4);
+  background: none;
+}
+
+.map-box.connected {
+  border-color: @accent_color;
+  background-color: alpha(@accent_bg_color, 0.2);
+}
+
+.danger,
+.danger:hover {
+  background: #f9e27d;
+  color: #2b2300;
+}
+
+.danger .dim-label {
+  color: #4d4000;
+  opacity: 1;
+}
+
+.danger progressbar > trough {
+  background-color: #d9bb45;
+}
+
+.danger progressbar > trough > progress {
+  background-color: #6b4700;
+}
