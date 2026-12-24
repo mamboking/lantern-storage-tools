@@ -1,0 +1,132 @@
+{
+   "filesystems": [
+      {
+         "target": "/",
+         "source": "/dev/vda3[/root]",
+         "fstype": "btrfs",
+         "uuid": "00000000-0000-4000-8000-000000000004",
+         "fsroot": "/root",
+         "options": "rw,relatime,seclabel,compress=zstd:1,discard=async,space_cache=v2,subvolid=256,subvol=/root",
+         "size": 12775849984,
+         "used": 838840320,
+         "avail": 11459022848,
+         "maj:min": "0:33",
+         "children": [
+            {
+               "target": "/home",
+               "source": "/dev/vda3[/home]",
+               "fstype": "btrfs",
+               "uuid": "00000000-0000-4000-8000-000000000004",
+               "fsroot": "/home",
+               "options": "rw,relatime,seclabel,compress=zstd:1,discard=async,space_cache=v2,subvolid=258,subvol=/home",
+               "size": 12775849984,
+               "used": 838840320,
+               "avail": 11459022848,
+               "maj:min": "0:33"
+            },{
+               "target": "/boot",
+               "source": "/dev/vda3[/boot]",
+               "fstype": "btrfs",
+               "uuid": "00000000-0000-4000-8000-000000000004",
+               "fsroot": "/boot",
+               "options": "rw,relatime,seclabel,compress=zstd:1,discard=async,space_cache=v2,subvolid=257,subvol=/boot",
+               "size": 12775849984,
+               "used": 838840320,
+               "avail": 11459022848,
+               "maj:min": "0:33",
+               "children": [
+                  {
+                     "target": "/boot/efi",
+                     "source": "/dev/vda2",
+                     "fstype": "vfat",
+                     "uuid": "0000-0001",
+                     "fsroot": "/",
+                     "options": "rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=ascii,shortname=winnt,errors=remount-ro",
+                     "size": 104607744,
+                     "used": 22591488,
+                     "avail": 82016256,
+                     "maj:min": "253:2"
+                  }
+               ]
+            },{
+               "target": "/var",
+               "source": "/dev/vda3[/var]",
+               "fstype": "btrfs",
+               "uuid": "00000000-0000-4000-8000-000000000004",
+               "fsroot": "/var",
+               "options": "rw,relatime,seclabel,compress=zstd:1,discard=async,space_cache=v2,subvolid=259,subvol=/var",
+               "size": 12775849984,
+               "used": 838840320,
+               "avail": 11459022848,
+               "maj:min": "0:33"
+            },{
+               "target": "/mnt/data",
+               "source": "/dev/mapper/data-1",
+               "fstype": "btrfs",
+               "uuid": "00000000-0000-4000-8000-000000000008",
+               "fsroot": "/",
+               "options": "rw,relatime,seclabel,space_cache=v2,subvolid=5,subvol=/",
+               "size": 4276092928,
+               "used": 394674176,
+               "avail": 3610247168,
+               "maj:min": "0:61"
+            },{
+               "target": "/srv/photos",
+               "source": "/dev/mapper/data-1[/photos]",
+               "fstype": "btrfs",
+               "uuid": "00000000-0000-4000-8000-000000000008",
+               "fsroot": "/photos",
+               "options": "rw,relatime,seclabel,space_cache=v2,subvolid=257,subvol=/photos",
+               "size": 4276092928,
+               "used": 394674176,
+               "avail": 3610247168,
+               "maj:min": "0:61"
+            },{
+               "target": "/srv/projects",
+               "source": "/dev/mapper/test--work-projects",
+               "fstype": "ext4",
+               "uuid": "00000000-0000-4000-8000-000000000010",
+               "fsroot": "/",
+               "options": "rw,relatime,seclabel,stripe=16",
+               "size": 3094126592,
+               "used": 1259106304,
+               "avail": 1657184256,
+               "maj:min": "252:6"
+            },{
+               "target": "/srv/machines",
+               "source": "/dev/mapper/test--work-machines",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000011",
+               "fsroot": "/",
+               "options": "rw,relatime,seclabel,inode64,logbufs=8,logbsize=64k,sunit=128,swidth=128,noquota",
+               "size": 6375342080,
+               "used": 2303778816,
+               "avail": 4071563264,
+               "maj:min": "252:7"
+            },{
+               "target": "/srv/plain",
+               "source": "/dev/mapper/plain-open",
+               "fstype": "ext4",
+               "uuid": "00000000-0000-4000-8000-000000000013",
+               "fsroot": "/",
+               "options": "rw,relatime,seclabel",
+               "size": 1021005824,
+               "used": 282624,
+               "avail": 951099392,
+               "maj:min": "252:9"
+            },{
+               "target": "/srv/array",
+               "source": "/dev/md127",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000016",
+               "fsroot": "/",
+               "options": "rw,relatime,seclabel,inode64,logbufs=8,logbsize=32k,noquota",
+               "size": 2075131904,
+               "used": 73605120,
+               "avail": 2001526784,
+               "maj:min": "9:127"
+            }
+         ]
+      }
+   ]
+}

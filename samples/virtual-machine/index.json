@@ -1,0 +1,55 @@
+[ {
+  "words" : [ "lsblk", "--json", "--bytes", "--output", "NAME,PATH,TYPE,SIZE,START,FSTYPE,UUID,LABEL,PARTN,PARTTYPE,PTTYPE,MODEL,VENDOR,TRAN,MAJ:MIN" ],
+  "root" : false,
+  "exitCode" : 0,
+  "outputFile" : "01-lsblk.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "findmnt", "--json", "--bytes", "--real", "--output", "TARGET,SOURCE,FSTYPE,UUID,FSROOT,OPTIONS,SIZE,USED,AVAIL,MAJ:MIN" ],
+  "root" : false,
+  "exitCode" : 0,
+  "outputFile" : "02-findmnt.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "lvs", "--reportformat", "json", "--units", "b", "--nosuffix", "--options", "vg_name,lv_name,lv_dm_path,lv_size,segtype,pool_lv,origin,data_percent,metadata_percent,lv_metadata_size,lv_active" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "03-lvs.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "vgs", "--reportformat", "json", "--units", "b", "--nosuffix", "--options", "vg_name,vg_size,vg_free" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "04-vgs.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "pvs", "--reportformat", "json", "--units", "b", "--nosuffix", "--options", "pv_name,vg_name,pv_size,pv_free" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "05-pvs.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "btrfs", "subvolume", "list", "-a", "-p", "-u", "-q", "/" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "06-btrfs.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "btrfs", "filesystem", "usage", "--raw", "/" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "07-btrfs.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "btrfs", "subvolume", "list", "-a", "-p", "-u", "-q", "/mnt/data" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "08-btrfs.txt",
+  "errorText" : ""
+}, {
+  "words" : [ "btrfs", "filesystem", "usage", "--raw", "/mnt/data" ],
+  "root" : true,
+  "exitCode" : 0,
+  "outputFile" : "09-btrfs.txt",
+  "errorText" : ""
+} ]

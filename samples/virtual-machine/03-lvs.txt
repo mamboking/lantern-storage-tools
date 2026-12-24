@@ -1,0 +1,18 @@
+  {
+      "report": [
+          {
+              "lv": [
+                  {"vg_name":"test-work", "lv_name":"machines", "lv_dm_path":"/dev/mapper/test--work-machines", "lv_size":"6442450944", "segtype":"thin", "pool_lv":"pool", "origin":"", "data_percent":"34.39", "metadata_percent":"", "lv_metadata_size":"", "lv_active":"active"},
+                  {"vg_name":"test-work", "lv_name":"machines-1", "lv_dm_path":"/dev/mapper/test--work-machines--1", "lv_size":"6442450944", "segtype":"thin", "pool_lv":"pool", "origin":"machines", "data_percent":"", "metadata_percent":"", "lv_metadata_size":"", "lv_active":""},
+                  {"vg_name":"test-work", "lv_name":"plain", "lv_dm_path":"/dev/mapper/test--work-plain", "lv_size":"1073741824", "segtype":"linear", "pool_lv":"", "origin":"", "data_percent":"", "metadata_percent":"", "lv_metadata_size":"", "lv_active":"active"},
+                  {"vg_name":"test-work", "lv_name":"pool", "lv_dm_path":"/dev/mapper/test--work-pool", "lv_size":"4294967296", "segtype":"thin-pool", "pool_lv":"", "origin":"", "data_percent":"83.69", "metadata_percent":"43.75", "lv_metadata_size":"4194304", "lv_active":"active"},
+                  {"vg_name":"test-work", "lv_name":"projects", "lv_dm_path":"/dev/mapper/test--work-projects", "lv_size":"3221225472", "segtype":"thin", "pool_lv":"pool", "origin":"", "data_percent":"42.80", "metadata_percent":"", "lv_metadata_size":"", "lv_active":"active"},
+                  {"vg_name":"test-work", "lv_name":"projects-1", "lv_dm_path":"/dev/mapper/test--work-projects--1", "lv_size":"3221225472", "segtype":"thin", "pool_lv":"pool", "origin":"projects", "data_percent":"", "metadata_percent":"", "lv_metadata_size":"", "lv_active":""},
+                  {"vg_name":"test-work", "lv_name":"projects-2", "lv_dm_path":"/dev/mapper/test--work-projects--2", "lv_size":"3221225472", "segtype":"thin", "pool_lv":"pool", "origin":"projects", "data_percent":"", "metadata_percent":"", "lv_metadata_size":"", "lv_active":""}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }

@@ -1,0 +1,4 @@
+ID 256 gen 33 parent 5 top level 5 parent_uuid -                                    uuid 00000000-0000-4000-8000-000000000017 path <FS_TREE>/root
+ID 257 gen 23 parent 5 top level 5 parent_uuid -                                    uuid 00000000-0000-4000-8000-000000000018 path <FS_TREE>/boot
+ID 258 gen 27 parent 5 top level 5 parent_uuid -                                    uuid 00000000-0000-4000-8000-000000000019 path <FS_TREE>/home
+ID 259 gen 36 parent 5 top level 5 parent_uuid -                                    uuid 00000000-0000-4000-8000-000000000020 path <FS_TREE>/var
