@@ -1,0 +1,124 @@
+{
+   "filesystems": [
+      {
+         "target": "/var",
+         "source": "/dev/mapper/vg0-root[/ostree/deploy/fedora/var]",
+         "fstype": "xfs",
+         "uuid": "00000000-0000-4000-8000-000000000011",
+         "fsroot": "/ostree/deploy/fedora/var",
+         "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+         "size": 107307073536,
+         "used": 38427795456,
+         "avail": 68879278080,
+         "maj:min": "252:1",
+         "children": [
+            {
+               "target": "/var/home",
+               "source": "/dev/mapper/vg0-home",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000012",
+               "fsroot": "/",
+               "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+               "size": 429266055168,
+               "used": 224032514048,
+               "avail": 205233541120,
+               "maj:min": "252:2"
+            },{
+               "target": "/var/mnt/media",
+               "source": "/dev/sdc1",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000006",
+               "fsroot": "/",
+               "options": "rw,nosuid,nodev,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+               "size": 7999423774720,
+               "used": 3971015278592,
+               "avail": 4028408496128,
+               "maj:min": "8:33"
+            },{
+               "target": "/var/mnt/mediabkup",
+               "source": "/dev/sdb1",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000004",
+               "fsroot": "/",
+               "options": "rw,nosuid,nodev,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+               "size": 7999423774720,
+               "used": 3971009892352,
+               "avail": 4028413882368,
+               "maj:min": "8:17"
+            },{
+               "target": "/var/mnt/localbkup",
+               "source": "/dev/mapper/vg1--localbkup-localbkup",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000003",
+               "fsroot": "/",
+               "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,sunit=1024,swidth=1024,noquota",
+               "size": 536608768000,
+               "used": 258816798720,
+               "avail": 277791969280,
+               "maj:min": "252:8"
+            }
+         ]
+      },{
+         "target": "/etc",
+         "source": "/dev/mapper/vg0-root[/ostree/deploy/fedora/deploy/91de477cb6f9dc7ac6a4937270cbb388f349a7118dde18988010963577336104.0/etc]",
+         "fstype": "xfs",
+         "uuid": "00000000-0000-4000-8000-000000000011",
+         "fsroot": "/ostree/deploy/fedora/deploy/91de477cb6f9dc7ac6a4937270cbb388f349a7118dde18988010963577336104.0/etc",
+         "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+         "size": 107307073536,
+         "used": 38427795456,
+         "avail": 68879278080,
+         "maj:min": "252:1"
+      },{
+         "target": "/sysroot",
+         "source": "/dev/mapper/vg0-root",
+         "fstype": "xfs",
+         "uuid": "00000000-0000-4000-8000-000000000011",
+         "fsroot": "/",
+         "options": "ro,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+         "size": 107307073536,
+         "used": 38427795456,
+         "avail": 68879278080,
+         "maj:min": "252:1",
+         "children": [
+            {
+               "target": "/sysroot/ostree/deploy/fedora/var",
+               "source": "/dev/mapper/vg0-root[/ostree/deploy/fedora/var]",
+               "fstype": "xfs",
+               "uuid": "00000000-0000-4000-8000-000000000011",
+               "fsroot": "/ostree/deploy/fedora/var",
+               "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+               "size": 107307073536,
+               "used": 38427795456,
+               "avail": 68879278080,
+               "maj:min": "252:1"
+            }
+         ]
+      },{
+         "target": "/boot",
+         "source": "/dev/nvme0n1p2",
+         "fstype": "ext4",
+         "uuid": "00000000-0000-4000-8000-000000000009",
+         "fsroot": "/",
+         "options": "rw,relatime",
+         "size": 2040373248,
+         "used": 538652672,
+         "avail": 1377570816,
+         "maj:min": "259:2",
+         "children": [
+            {
+               "target": "/boot/efi",
+               "source": "/dev/nvme0n1p1",
+               "fstype": "vfat",
+               "uuid": "0000-0001",
+               "fsroot": "/",
+               "options": "rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=ascii,shortname=winnt,errors=remount-ro",
+               "size": 1071628288,
+               "used": 13799424,
+               "avail": 1057828864,
+               "maj:min": "259:1"
+            }
+         ]
+      }
+   ]
+}

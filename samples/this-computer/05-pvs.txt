@@ -1,0 +1,13 @@
+  {
+      "report": [
+          {
+              "pv": [
+                  {"pv_name":"/dev/mapper/luks-00000000-0000-4000-8000-000000000001", "vg_name":"vg1-localbkup", "pv_size":"1000182120448", "pv_free":"248378294272"},
+                  {"pv_name":"/dev/mapper/luks-00000000-0000-4000-8000-000000000010", "vg_name":"vg0", "pv_size":"536849940480", "pv_free":"0"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }

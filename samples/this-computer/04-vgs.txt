@@ -1,0 +1,13 @@
+  {
+      "report": [
+          {
+              "vg": [
+                  {"vg_name":"vg0", "vg_size":"536849940480", "vg_free":"0"},
+                  {"vg_name":"vg1-localbkup", "vg_size":"1000182120448", "vg_free":"248378294272"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
