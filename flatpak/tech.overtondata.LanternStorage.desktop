@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lantern Storage
+Comment=See how your storage is built and how full it is
+Exec=lantern-storage
+Icon=tech.overtondata.LanternStorage
+Terminal=false
+Categories=GNOME;GTK;System;
+Keywords=disk;partition;filesystem;snapshot;LVM;btrfs;LUKS;
+StartupNotify=true

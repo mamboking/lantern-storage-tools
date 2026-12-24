@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tech.overtondata.LanternStorage</id>
+  <name>Lantern Storage</name>
+  <summary>See how your storage is built and how full it is</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="tech.overtondata">
+    <name>overtondata.tech</name>
+  </developer>
+  <description>
+    <p>
+      Lantern Storage shows the places where your files are, how full they are, and which disks,
+      partitions and pools hold them. You do not need to know any command.
+    </p>
+    <p>It supports btrfs, and ordinary and thin LVM with ext4 or xfs.</p>
+    <p>
+      The app runs read commands on your computer, outside the sandbox. This version changes
+      nothing on your disks. It asks for your password only if you select "Unlock details".
+    </p>
+  </description>
+  <launchable type="desktop-id">tech.overtondata.LanternStorage.desktop</launchable>
+  <provides>
+    <binary>lantern-storage</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-24">
+      <description>
+        <p>The first version. It shows the storage of a computer.</p>
+      </description>
+    </release>
+  </releases>
+</component>
