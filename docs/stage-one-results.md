@@ -10,8 +10,9 @@ and mount points as `lsblk`, and the same sizes and percentages as `findmnt`. Th
 429 GiB that no partition uses.
 
 **This computer, after "Unlock details".** The saved output of the real tools gives the expected
-picture: `vg0` is full, and `thinbkup_pool` is 34% full. The section "What nobody tested" lists what
-is open for the password prompt.
+picture: `vg0` is full, and `thinbkup_pool` is 34% full. The owner tested the password prompt in the
+finished app on 2026-12-26. The unlock worked. A canceled prompt showed no message. A refresh after
+the unlock did not ask for the password again.
 
 **The virtual machine.** The app ran inside the machine, before and with `--unlock`. Each place,
 layer, size and snapshot matched the output of `lsblk`, `lvs`, `vgs`, `pvs`, `df` and `btrfs`. The
@@ -62,9 +63,6 @@ A separate review of the whole branch found five mistakes. Each one is corrected
 
 ## What nobody tested
 
-- The password prompt of the finished app. The owner did not report on it. The unused space on the
-  WD Blue disk appears only after "Unlock details", so the unlock probably worked. A canceled prompt
-  and a refresh after the unlock are open.
 - `PrintPicture --unlock` with a password for `sudo`
 - The screen reader Orca. Only the code sets the names for it.
 - Another distribution, or older versions of GTK and libadwaita
