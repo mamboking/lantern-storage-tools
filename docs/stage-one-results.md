@@ -10,8 +10,8 @@ and mount points as `lsblk`, and the same sizes and percentages as `findmnt`. Th
 429 GiB that no partition uses.
 
 **This computer, after "Unlock details".** The saved output of the real tools gives the expected
-picture: `vg0` is full, and `thinbkup_pool` is 34% full. Nobody tested the password prompt in the
-finished app yet.
+picture: `vg0` is full, and `thinbkup_pool` is 34% full. The section "What nobody tested" lists what
+is open for the password prompt.
 
 **The virtual machine.** The app ran inside the machine, before and with `--unlock`. Each place,
 layer, size and snapshot matched the output of `lsblk`, `lvs`, `vgs`, `pvs`, `df` and `btrfs`. The
@@ -32,8 +32,11 @@ two memory options it used 278 MB.
 
 ## The owner can answer three questions
 
-The owner did not answer the questions yet: which place is the fullest, which disks hold a place,
-and where unused space is.
+The owner answered the three questions on 2026-12-26. All answers are correct:
+
+- The fullest place is Home.
+- The WD Blue disk holds `localbkup`.
+- The Samsung disk and the WD Blue disk have unused space.
 
 ## What else was tested
 
@@ -59,8 +62,26 @@ A separate review of the whole branch found five mistakes. Each one is corrected
 
 ## What nobody tested
 
-- The password prompt of the finished app, and `PrintPicture --unlock` with a password for `sudo`
+- The password prompt of the finished app. The owner did not report on it. The unused space on the
+  WD Blue disk appears only after "Unlock details", so the unlock probably worked. A canceled prompt
+  and a refresh after the unlock are open.
+- `PrintPicture --unlock` with a password for `sudo`
 - The screen reader Orca. Only the code sets the names for it.
 - Another distribution, or older versions of GTK and libadwaita
 - That `vm/setup-storage.sh` stops on a real computer. The rules for this work do not allow a start
   of that script outside the virtual machine.
+
+## Known small defects
+
+- With `sudo`, a wrong password looks like a canceled prompt.
+- A volume that is newer than the last unlock can say "no snapshots". A new physical volume can say
+  that it has no group.
+- If a command ignores the time limit, the app says that it failed and not that it was too slow.
+- If a root command hangs in the kernel, "Unlock details" stays off until a restart.
+- A read-only installer stick gets the "almost full" warning.
+- An old refresh can replace a newer unlock for a short time.
+- If the file `names.json` contains only `null`, every read stops.
+- An item page loses the keyboard focus when its data changes.
+- If you close the app, an open password prompt stays open.
+- If the virtual machine starts too slowly, `vm/start.sh` leaves it running. An old `machine.pid` can
+  confuse the scripts in `vm/`.
