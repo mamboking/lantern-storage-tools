@@ -5,7 +5,7 @@ Date: 2026-12-29. This file compares the work with the section "Ready when" of t
 
 ## The owner reads the opening screen comfortably
 
-The owner still has to answer this in the installed app.
+The owner looked at the installed app on 2026-12-29 and said that it all looks good.
 
 The text that was too small now has the normal size. We looked at the opening screen, an open map, a
 details page and the preferences at 80%, 100% and 200%, in both themes. No text overlaps, and only
@@ -35,7 +35,8 @@ other cases also pass: an open line, a wide map in a narrow window, a refresh du
 that closes during a jump, a details page that opens during a jump, the Tab key, the jump from
 details pages, and a change of the zoom during and after a jump.
 
-The owner still has to try the jump on their own computer.
+The owner accepted the installed app on their own computer on 2026-12-29. They did not report on each
+place separately.
 
 ## All tests pass
 

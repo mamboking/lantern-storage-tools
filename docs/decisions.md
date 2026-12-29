@@ -93,7 +93,7 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 1. The read-only picture. This stage is complete.
 2. Text size, theme and the jump to the map. The design is in
    `superpowers/specs/2026-12-29-reading-comfort-design.md`. The plan is in
-   `superpowers/plans/2026-12-29-reading-comfort.md`. The work is built. The results are in
-   `reading-comfort-results.md`. The owner still has to try the installed app.
-3. Snapshots
+   `superpowers/plans/2026-12-29-reading-comfort.md`. This work is complete. The results are in
+   `reading-comfort-results.md`. The owner accepted the installed app on 2026-12-29.
+3. Snapshots. This is the next stage. It starts with a design.
 4. New disks, new volumes, more space
