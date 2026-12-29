@@ -371,8 +371,8 @@ Stage two adds the other two values, with these rules (call):
 - The app is a Flatpak on the GNOME 51 runtime. It includes a trimmed Java 25.
 - It needs the permission `--talk-name=org.freedesktop.Flatpak`. This lets it
   run commands on the host. The description of the app must say so.
-- The license is GPL 3 or later. The owner saw this proposal and had no
-  objection.
+- The license is Apache 2.0. The first proposal was GPL 3 or later. The owner
+  changed it on 2026-12-29.
 - We use Java-GI 1.0.0-RC3 and move to 1.0.0 when it is available.
 - The application ID is `tech.overtondata.LanternStorage`. The owner controls the
   domain `overtondata.tech`. The Java packages start with

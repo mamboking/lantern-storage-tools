@@ -93,4 +93,5 @@ The folder `vm` has scripts that start a virtual machine with test disks. Read
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE).
+Copyright 2026 Kevin Hostelley. Lantern Storage has the Apache License, Version 2.0. See
+[LICENSE](LICENSE).

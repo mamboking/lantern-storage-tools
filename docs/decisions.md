@@ -31,6 +31,11 @@ storage at a glance, and take a snapshot or add a disk without a man page.
 - The language is Java with Java-GI. The storage core has no GNOME code. The
   branch `spike/java-gi` proves the risky parts. Its README has the findings.
 
+## License
+
+The license is Apache 2.0 since 2026-12-29. Before, it was GPL 3 or later. The Java-GI libraries keep
+their own license, LGPL 2.1.
+
 ## Opening screen
 
 The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
@@ -65,6 +70,7 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 1. The read-only picture. This stage is complete.
 2. Text size, theme and the jump to the map. The design is in
    `superpowers/specs/2026-12-29-reading-comfort-design.md`. The plan is in
-   `superpowers/plans/2026-12-29-reading-comfort.md` and waits for approval.
+   `superpowers/plans/2026-12-29-reading-comfort.md` and the owner approved it on
+   2026-12-29. The next step is to build it in one session, without an agent for each task.
 3. Snapshots
 4. New disks, new volumes, more space

@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** Approved by the owner on 2026-12-29. Execute it with superpowers:executing-plans.
+
 **Goal:** Make the text comfortable to read, let a person choose a zoom level and a theme, and lead from a place to its box in the map.
 
 **Architecture:** `core` keeps the preferences in a JSON file and knows the zoom steps. In `app`, one class, `Appearance`, applies the zoom with one CSS rule and the theme with the style manager. `OpeningPage` does the jump: it opens the line, waits for the final layout, scrolls, and then moves the focus.
@@ -12,7 +14,7 @@
 
 ## Global Constraints
 
-- Work on the branch `build/reading-comfort`, which starts at `design/reading-comfort`. Do not push, merge or commit on `main`.
+- Work on the branch `build/reading-comfort`, which starts at `change/apache-license`, or at `main` if the owner merged that branch. Do not push, merge or commit on `main`.
 - Before each `mvn` command, run `export JAVA_HOME="$(mise where java@temurin-25.0.4+101.0.LTS)"`.
 - `core` has no GNOME code. `app` contains no layer name of any technology.
 - No part of this work runs a new storage command. Only `HostCommandRunner` starts processes in the product code.
@@ -93,7 +95,7 @@ We ran throwaway programs with Java-GI on an invisible display. The design asked
   - `final class PreferenceStore` with `PreferenceStore(Path preferencesFile)`, `static PreferenceStore inConfigurationFolder()`, `Preferences read()`, `void save(Preferences preferences) throws IOException`
   - package-private `static Path configurationFolder(String configHome, String userHome)`
 
-- [ ] **Step 1: Create the branch.** Run `git switch -c build/reading-comfort design/reading-comfort`.
+- [ ] **Step 1: Create the branch.** Run `git switch -c build/reading-comfort change/apache-license`. If the owner merged that branch, start at `main`.
 
 - [ ] **Step 2: Write the failing tests**
 
