@@ -64,6 +64,7 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 
 1. The read-only picture. This stage is complete.
 2. Text size, theme and the jump to the map. The design is in
-   `superpowers/specs/2026-12-29-reading-comfort-design.md`. The next step is its plan.
+   `superpowers/specs/2026-12-29-reading-comfort-design.md`. The plan is in
+   `superpowers/plans/2026-12-29-reading-comfort.md` and waits for approval.
 3. Snapshots
 4. New disks, new volumes, more space
