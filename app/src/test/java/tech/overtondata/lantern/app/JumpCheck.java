@@ -36,7 +36,8 @@ import tech.overtondata.lantern.view.StorageView;
  * [--no-animations]}
  */
 public final class JumpCheck {
-  private static final int JUMP_LIMIT = 6000;
+  /** The invisible display draws one frame each second, so a jump takes seconds there. */
+  private static final int JUMP_LIMIT = 9000;
   private static final int SETTLE = 1500;
   private static final int AFTER_JUMP = 4000;
 
@@ -105,6 +106,9 @@ public final class JumpCheck {
       case "closed-line" -> closeTheLineDuringAJump();
       case "details-page" -> openAPageDuringAJump();
       case "keyboard" -> useTheKeyboard();
+      case "from-page" -> jumpFromAPage();
+      case "from-deep-page" -> jumpFromADeepPage();
+      case "every-page" -> checkEveryPage();
       default -> throw new IllegalArgumentException(caseName);
     }
     screenCheck.start(application::quit);
@@ -301,6 +305,53 @@ public final class JumpCheck {
           screenCheck.check(
               "the arrow key leaves the tile", !hasFocus(page().button("place " + firstId)));
         });
+  }
+
+  private void jumpFromAPage() {
+    String itemId = lastPlace().itemId();
+    screenCheck.after(0, () -> mainWindow.openItem(itemId));
+    jumpFromLastPage(itemId);
+  }
+
+  private void jumpFromADeepPage() {
+    String placeId = storageView.places().getFirst().itemId();
+    String diskId =
+        storageView.groupOf(placeId).orElseThrow().rows().getLast().boxes().getLast().itemId();
+    screenCheck.after(0, () -> mainWindow.openItem(placeId));
+    screenCheck.after(1500, () -> mainWindow.openItem(diskId));
+    jumpFromLastPage(diskId);
+  }
+
+  private void jumpFromLastPage(String itemId) {
+    screenCheck.after(
+        1500, () -> mainWindow.openPages().getLast().jumpButton().emitClicked());
+    waitForJump(itemId);
+    screenCheck.after(
+        0,
+        () -> {
+          screenCheck.check("no page is open", mainWindow.openPages().isEmpty());
+          screenCheck.check(
+              "the opening page is visible",
+              ScreenCheck.widgetsOf(NavigationView.class, mainWindow.window())
+                  .getFirst()
+                  .getVisiblePage()
+                  .getTitle()
+                  .equals("Storage"));
+        });
+  }
+
+  private void checkEveryPage() {
+    for (String itemId : storageView.pagesMap().keySet()) {
+      screenCheck.after(
+          0,
+          () -> {
+            mainWindow.openItem(itemId);
+            screenCheck.check(
+                "the button exists only with a box: " + itemId,
+                mainWindow.openPages().getLast().jumpButton().getVisible()
+                    == storageView.groupOf(itemId).isPresent());
+          });
+    }
   }
 
   private OpeningPage page() {

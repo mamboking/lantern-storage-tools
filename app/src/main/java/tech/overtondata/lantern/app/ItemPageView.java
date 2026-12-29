@@ -36,14 +36,17 @@ final class ItemPageView {
   private final Appearance appearance;
   private final NavigationPage navigationPage;
   private final Button renameButton = Button.withLabel("Rename…");
+  private final Button jumpButton;
   private final Clamp clamp = new Clamp();
   private final Set<String> openLayerIds = new HashSet<>();
   private ItemPage itemPage;
 
   ItemPageView(
       ItemPage itemPage,
+      boolean inMap,
       Consumer<String> openItem,
       Consumer<ItemPage> askForName,
+      Consumer<String> jumpToMap,
       HeaderControls headerControls,
       Appearance appearance) {
     this.itemId = itemPage.itemId();
@@ -52,7 +55,9 @@ final class ItemPageView {
     this.appearance = appearance;
     renameButton.setCanShrink(true);
     renameButton.onClicked(() -> askForName.accept(this.itemPage));
+    jumpButton = Screen.jumpButton(itemPage.title(), () -> jumpToMap.accept(itemId));
     headerControls.headerBar().packStart(renameButton);
+    headerControls.headerBar().packStart(jumpButton);
 
     applyZoom();
     ScrolledWindow scrolledWindow = new ScrolledWindow();
@@ -62,7 +67,7 @@ final class ItemPageView {
     toolbarView.addTopBar(headerControls.headerBar());
     toolbarView.setContent(scrolledWindow);
     navigationPage = new NavigationPage(toolbarView, itemPage.title());
-    show(itemPage);
+    show(itemPage, inMap);
   }
 
   void applyZoom() {
@@ -77,16 +82,24 @@ final class ItemPageView {
     return navigationPage;
   }
 
+  Button jumpButton() {
+    return jumpButton;
+  }
+
   HeaderControls headerControls() {
     return headerControls;
   }
 
-  void show(ItemPage newPage) {
+  /** An item without a box in the map has no jump button. */
+  void show(ItemPage newPage, boolean inMap) {
+    jumpButton.setVisible(inMap);
     if (newPage.equals(itemPage)) {
       return;
     }
     itemPage = newPage;
     navigationPage.setTitle(newPage.title());
+    headerControls.setTitle(newPage.title());
+    Screen.describeJump(jumpButton, newPage.title());
     renameButton.setVisible(!newPage.placeKey().isEmpty());
     Box content = new Box(Orientation.VERTICAL, 12);
     content.setMarginTop(24);

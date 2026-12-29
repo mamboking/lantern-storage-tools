@@ -102,6 +102,11 @@ public final class ZoomCheck {
           checkWindowWidth("4. the window keeps its width with large desktop text");
         });
     screenCheck.after(0, () -> Settings.getDefault().setProperty("gtk-xft-dpi", 98304));
+    screenCheck.after(
+        0,
+        () -> mainWindow.openItem(sessionState.storageView().places().getFirst().itemId()));
+    screenCheck.after(
+        WAIT, () -> checkWindowWidth("3. the window keeps its width with a details page"));
     screenCheck.after(0, () -> appearance.setTheme(Theme.LIGHT));
     screenCheck.after(
         WAIT, () -> screenCheck.check("5. light theme", !StyleManager.getDefault().getDark()));

@@ -33,6 +33,7 @@ import tech.overtondata.lantern.view.StorageView;
 
 /** The window with all pages. It asks the session for the picture and shows each answer. */
 final class MainWindow {
+  private static final String OPENING_TITLE = "Storage";
   private static final Duration RECENT = Duration.ofSeconds(5);
 
   private final StorageSession storageSession;
@@ -43,12 +44,15 @@ final class MainWindow {
   private final NavigationPage openingNavigationPage;
   private final OpeningPage openingPage;
   private final PreferencesWindow preferencesWindow;
-  private final HeaderControls openingControls = new HeaderControls(this::refresh, this::unlock);
+  private final HeaderControls openingControls =
+      new HeaderControls(OPENING_TITLE, this::refresh, this::unlock);
   private final Banner problemBanner = new Banner("");
   private final Label readAtLabel = Screen.label("", "caption", "dim-label");
   private final List<ItemPageView> openPages = new ArrayList<>();
   private Optional<SessionState> shownState = Optional.empty();
   private boolean promptOpen;
+  /** The target of a jump that waits until the opening page is visible again. */
+  private Optional<String> itemIdAfterReturn = Optional.empty();
 
   MainWindow(Application application, StorageSession storageSession, Appearance appearance) {
     this.storageSession = storageSession;
@@ -71,7 +75,8 @@ final class MainWindow {
     toolbarView.addTopBar(openingControls.headerBar());
     toolbarView.addTopBar(problemBanner);
     toolbarView.setContent(content);
-    openingNavigationPage = new NavigationPage(toolbarView, "Storage");
+    openingNavigationPage = new NavigationPage(toolbarView, OPENING_TITLE);
+    openingNavigationPage.onShown(this::jumpAfterReturn);
     navigationView.add(openingNavigationPage);
     navigationView.onPopped(
         poppedPage -> openPages.removeIf(openPage -> openPage.page().equals(poppedPage)));
@@ -235,23 +240,45 @@ final class MainWindow {
         showToast(new Toast("This item is no longer there."));
         return;
       }
-      openPage.show(newPage);
+      openPage.show(newPage, storageView.groupOf(openPage.itemId()).isPresent());
     }
   }
 
   void openItem(String itemId) {
     openingPage.cancelJump();
-    SessionState sessionState = shownState.orElseThrow();
+    itemIdAfterReturn = Optional.empty();
+    StorageView storageView = shownState.orElseThrow().storageView();
+    ItemPage itemPage = storageView.pagesMap().get(itemId);
     ItemPageView itemPageView =
         new ItemPageView(
-            sessionState.storageView().pagesMap().get(itemId),
+            itemPage,
+            storageView.groupOf(itemId).isPresent(),
             this::openItem,
             this::askForName,
-            new HeaderControls(this::refresh, this::unlock),
+            this::jumpFromPage,
+            new HeaderControls(itemPage.title(), this::refresh, this::unlock),
             appearance);
     openPages.add(itemPageView);
     showControls();
     navigationView.push(itemPageView.page());
+  }
+
+  /** Without animations, the opening page is shown before popToPage returns. */
+  private void jumpFromPage(String itemId) {
+    itemIdAfterReturn = Optional.of(itemId);
+    navigationView.popToPage(openingNavigationPage);
+    openPages.clear();
+  }
+
+  private void jumpAfterReturn() {
+    Optional<String> itemId = itemIdAfterReturn;
+    itemIdAfterReturn = Optional.empty();
+    itemId.ifPresent(openingPage::jumpTo);
+  }
+
+  /** The details pages from the first to the visible one. */
+  List<ItemPageView> openPages() {
+    return openPages;
   }
 
   private void askForName(ItemPage itemPage) {

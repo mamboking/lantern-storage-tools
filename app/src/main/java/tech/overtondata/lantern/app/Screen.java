@@ -62,9 +62,13 @@ final class Screen {
     jumpButton.addCssClass("flat");
     jumpButton.addCssClass("circular");
     jumpButton.setTooltipText("Show how it is put together");
-    describe(jumpButton, "Show how " + itemName + " is put together");
+    describeJump(jumpButton, itemName);
     jumpButton.onClicked(jump::run);
     return jumpButton;
+  }
+
+  static void describeJump(Button jumpButton, String itemName) {
+    describe(jumpButton, "Show how " + itemName + " is put together");
   }
 
   /** A label on one line. If the text is too long, it ends with "…" and a tooltip shows it. */

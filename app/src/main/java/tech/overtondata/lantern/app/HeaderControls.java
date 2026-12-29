@@ -3,15 +3,20 @@ package tech.overtondata.lantern.app;
 import org.gnome.adw.HeaderBar;
 import org.gnome.gio.Menu;
 import org.gnome.gtk.Button;
+import org.gnome.gtk.Label;
 import org.gnome.gtk.MenuButton;
 import tech.overtondata.lantern.session.SessionState;
 
 /** The buttons "Refresh" and "Unlock details", and the menu. Each page has its own set. */
 final class HeaderControls {
   private final HeaderBar headerBar = new HeaderBar();
+  /** The title of GNOME has a smallest width, and makes a narrow window wider at a large zoom. */
+  private final Label titleLabel = Screen.label("", "title");
   private final Button unlockButton = Button.withLabel("Unlock details");
 
-  HeaderControls(Runnable refresh, Runnable unlock) {
+  HeaderControls(String title, Runnable refresh, Runnable unlock) {
+    setTitle(title);
+    headerBar.setTitleWidget(titleLabel);
     Button refreshButton = Button.fromIconName("view-refresh-symbolic");
     refreshButton.setTooltipText("Refresh");
     Screen.describe(refreshButton, "Refresh");
@@ -22,6 +27,11 @@ final class HeaderControls {
     headerBar.packEnd(menuButton());
     headerBar.packEnd(unlockButton);
     headerBar.packEnd(refreshButton);
+  }
+
+  void setTitle(String title) {
+    titleLabel.setText(title);
+    titleLabel.setTooltipText(title);
   }
 
   static MenuButton menuButton() {
