@@ -106,6 +106,7 @@ final class MainWindow {
     addAction(application, "refresh", this::refresh, "<Control>r", "F5");
     addAction(
         application, "preferences", () -> preferencesWindow.open(window), "<Control>comma");
+    addAction(application, "about", () -> AboutWindow.open(window));
     addAction(
         application,
         "zoom-in",

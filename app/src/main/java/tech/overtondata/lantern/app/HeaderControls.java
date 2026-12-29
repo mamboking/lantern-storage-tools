@@ -40,6 +40,7 @@ final class HeaderControls {
   static MenuButton menuButton() {
     Menu menu = new Menu();
     menu.append("Preferences", "win.preferences");
+    menu.append("About Lantern Storage", "win.about");
     MenuButton menuButton = new MenuButton();
     menuButton.setIconName("open-menu-symbolic");
     menuButton.setMenuModel(menu);

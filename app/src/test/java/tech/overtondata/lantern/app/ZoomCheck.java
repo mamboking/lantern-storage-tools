@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.gnome.adw.AboutDialog;
 import org.gnome.adw.Application;
 import org.gnome.adw.HeaderBar;
 import org.gnome.adw.StyleManager;
@@ -130,7 +131,9 @@ public final class ZoomCheck {
                   .equals(new Preferences(Theme.DARK, Zoom.PERCENT_200)));
         });
     screenCheck.after(0, this::checkShortcuts);
-    screenCheck.after(0, () -> activate("win.preferences"));
+    screenCheck.after(0, () -> activate("win.about"));
+    screenCheck.after(WAIT, this::checkAboutDialog);
+    screenCheck.after(WAIT, () -> activate("win.preferences"));
     screenCheck.after(WAIT, this::checkPreferencesWindow);
     screenCheck.waitFor(
         "the zoom row is visible after a change", DIALOG_LIMIT, this::zoomRowIsVisible);
@@ -188,6 +191,17 @@ public final class ZoomCheck {
     checkZoom("8. two steps smaller", Zoom.PERCENT_90);
     activate("win.zoom-reset");
     checkZoom("8. back to 100%", Zoom.PERCENT_100);
+  }
+
+  private void checkAboutDialog() {
+    if (mainWindow.window().getVisibleDialog() instanceof AboutDialog aboutDialog) {
+      screenCheck.check(
+          "the about dialog shows the version: " + aboutDialog.getVersion(),
+          aboutDialog.getVersion().matches("\\d+\\.\\d+\\.\\d+"));
+      aboutDialog.close();
+    } else {
+      screenCheck.check("the about dialog is open", false);
+    }
   }
 
   private void checkPreferencesWindow() {

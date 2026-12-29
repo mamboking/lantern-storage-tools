@@ -13,7 +13,7 @@ names that end with "…" are cut off.
 
 ## The theme and the zoom apply immediately and stay after a restart
 
-The program `ZoomCheck` tests this in the real window, on an invisible display. All 23 points pass:
+The program `ZoomCheck` tests this in the real window, on an invisible display. All 24 points pass:
 
 - At 200%, the text is twice as high. With the text of the desktop at 200% too, it is four times as
   high.

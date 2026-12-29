@@ -19,6 +19,7 @@ Select a place to see its details. The button in the corner of a place shows whe
 map "How it is put together".
 
 The menu has the entry "Preferences". There you choose the theme and the zoom.
+The entry "About Lantern Storage" shows the version and the licenses.
 
 | Shortcut | What it does |
 |---|---|
@@ -110,6 +111,7 @@ These options change what you see:
 | `--item <item ID>` | Opens the details page of an item |
 | `--jump <item ID>` | Jumps to the box of an item |
 | `--preferences` | Opens the preferences |
+| `--about` | Opens the about dialog |
 | `--screenshot <file.png>` | Saves a picture and closes the app |
 
 The sample app never reads or changes your own preferences.
