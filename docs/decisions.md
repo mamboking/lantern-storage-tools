@@ -65,12 +65,30 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 - Loop devices and other hidden devices leave the picture before the plug-ins run. Storage inside a
   file on a disk does not appear.
 
+## Decisions in the plan of text size, theme and jump
+
+- The zoom is one CSS rule: `window, popover, tooltip { font-size: 1.25rem; }`. The unit `rem` is the
+  text size of the desktop, so the zoom multiplies it. A percentage does not work, because GTK resets
+  the text size in popovers.
+- The file `preferences.json` is in the configuration folder. The names of places stay in the data
+  folder, because they are data.
+- The jump waits until the box has the same position in two frames. Then it scrolls, and then it moves
+  the focus. During the focus change, GTK must not scroll. It still knows the old positions and would
+  scroll too far.
+- GTK sorts the Tab order by the height on the screen. The class `TileWithJump` sets the order from a
+  tile to its jump button.
+- To replace a method of a GTK class, register the Java class with `Types.register`. Java-GI
+  1.0.0-RC3 does not do this itself. It can derive only from a class whose structure GTK publishes,
+  such as `Bin`.
+- Each header has its own title label. The title of GNOME keeps a smallest width, and makes a narrow
+  window wider at a large zoom.
+
 ## Order of work
 
 1. The read-only picture. This stage is complete.
 2. Text size, theme and the jump to the map. The design is in
    `superpowers/specs/2026-12-29-reading-comfort-design.md`. The plan is in
-   `superpowers/plans/2026-12-29-reading-comfort.md` and the owner approved it on
-   2026-12-29. The next step is to build it in one session, without an agent for each task.
+   `superpowers/plans/2026-12-29-reading-comfort.md`. The work is built. The results are in
+   `reading-comfort-results.md`. The owner still has to try the installed app.
 3. Snapshots
 4. New disks, new volumes, more space

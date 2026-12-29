@@ -13,6 +13,25 @@ This version changes nothing on your disks. It only runs read commands. Some det
 administrator rights, for example how full a thin pool is. For these details, select
 "Unlock details" and type your password.
 
+## Use it
+
+Select a place to see its details. The button in the corner of a place shows where it is in the
+map "How it is put together".
+
+The menu has the entry "Preferences". There you choose the theme and the zoom.
+
+| Shortcut | What it does |
+|---|---|
+| Ctrl and + | Makes the text larger |
+| Ctrl and - | Makes the text smaller |
+| Ctrl and 0 | Sets the zoom back to 100% |
+| Ctrl and comma | Opens the preferences |
+| Ctrl and R, or F5 | Reads the storage again |
+
+The app keeps both choices in the file `lantern-storage/preferences.json`. In the Flatpak, this
+file is in `~/.var/app/tech.overtondata.LanternStorage/config`. Without Flatpak, it is in
+`~/.config`, or in the folder that the variable `XDG_CONFIG_HOME` names.
+
 ## Run it without Flatpak
 
 You need Java 25 or newer, GTK and libadwaita. The oldest versions that we tested are GTK 4.24.2
@@ -81,6 +100,36 @@ After `mvn package`, run this command in the project folder:
   tech.overtondata.lantern.app.SampleApp samples/virtual-machine --unlock
 ```
 
+These options change what you see:
+
+| Option | What it does |
+|---|---|
+| `--dark` | Uses the dark theme |
+| `--zoom 150` | Uses this zoom |
+| `--open` | Opens all lines of the map |
+| `--item <item ID>` | Opens the details page of an item |
+| `--jump <item ID>` | Jumps to the box of an item |
+| `--preferences` | Opens the preferences |
+| `--screenshot <file.png>` | Saves a picture and closes the app |
+
+The sample app never reads or changes your own preferences.
+
+## Test the screens
+
+Two programs test the real window on an invisible display. They need the program
+`gtk4-broadwayd`, which is part of GTK. Run `mvn package` first. Then run these commands in the
+project folder:
+
+```bash
+bash app/src/test/run-hidden.sh tech.overtondata.lantern.app.ZoomCheck
+bash app/src/test/run-hidden.sh tech.overtondata.lantern.app.JumpCheck \
+  samples/virtual-machine --case every-place --places 0-4
+```
+
+Each program prints one line for each point. It ends with code 1 if a point fails. The file
+`JumpCheck.java` lists the other cases. One run stops after 55 seconds, so give `every-place` a
+range of places.
+
 ## Test with a virtual machine
 
 The folder `vm` has scripts that start a virtual machine with test disks. Read
@@ -89,6 +138,7 @@ The folder `vm` has scripts that start a virtual machine with test disks. Read
 ## Documents
 
 - [The design of the first version](docs/superpowers/specs/2026-12-24-read-only-picture-design.md)
+- [The design of the text size, the theme and the jump](docs/superpowers/specs/2026-12-29-reading-comfort-design.md)
 - [Decisions](docs/decisions.md)
 
 ## License
