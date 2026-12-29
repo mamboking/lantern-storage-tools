@@ -15,14 +15,13 @@ import org.gnome.gtk.PolicyType;
 import org.gnome.gtk.ScrolledWindow;
 import org.gnome.gtk.SizeGroup;
 import org.gnome.gtk.SizeGroupMode;
-import org.gnome.gtk.Widget;
 import tech.overtondata.lantern.view.GroupLine;
 import tech.overtondata.lantern.view.LayerRow;
 import tech.overtondata.lantern.view.MapBox;
 
 /** The map of one group. Each row is a layer, with the files at the top. */
 final class GroupMap {
-  private final ScrolledWindow widget = new ScrolledWindow();
+  private final ScrolledWindow scrolledWindow = new ScrolledWindow();
   private final Map<String, Button> buttonsMap = new LinkedHashMap<>();
 
   GroupMap(GroupLine group, Consumer<String> openItem) {
@@ -49,9 +48,9 @@ final class GroupMap {
       }
     }
     rows.stream().flatMap(row -> row.boxes().stream()).forEach(this::lightUpConnectedBoxes);
-    widget.setPolicy(PolicyType.AUTOMATIC, PolicyType.NEVER);
-    widget.setPropagateNaturalHeight(true);
-    widget.setChild(grid);
+    scrolledWindow.setPolicy(PolicyType.AUTOMATIC, PolicyType.NEVER);
+    scrolledWindow.setPropagateNaturalHeight(true);
+    scrolledWindow.setChild(grid);
   }
 
   /** The first grid row is invisible. It gives all columns of the boxes the same width. */
@@ -117,8 +116,8 @@ final class GroupMap {
         });
   }
 
-  Widget widget() {
-    return widget;
+  ScrolledWindow scrolledWindow() {
+    return scrolledWindow;
   }
 
   Map<String, Button> buttonsMap() {

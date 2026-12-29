@@ -240,6 +240,7 @@ final class MainWindow {
   }
 
   void openItem(String itemId) {
+    openingPage.cancelJump();
     SessionState sessionState = shownState.orElseThrow();
     ItemPageView itemPageView =
         new ItemPageView(

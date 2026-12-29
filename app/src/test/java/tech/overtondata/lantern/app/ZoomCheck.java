@@ -57,7 +57,7 @@ public final class ZoomCheck {
   private int run() {
     Application application =
         new Application(LanternApp.APPLICATION_ID + ".Check", ApplicationFlags.NON_UNIQUE);
-    application.onActivate(() -> open(application));
+    application.onActivate(() -> screenCheck.open(application, () -> open(application)));
     application.run(null);
     storageSession.close();
     return screenCheck.exitCode();

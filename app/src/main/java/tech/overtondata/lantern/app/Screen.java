@@ -8,6 +8,7 @@ import org.gnome.gdk.Display;
 import org.gnome.glib.GLib;
 import org.gnome.gobject.Value;
 import org.gnome.gtk.AccessibleProperty;
+import org.gnome.gtk.Button;
 import org.gnome.gtk.CssProvider;
 import org.gnome.gtk.Gtk;
 import org.gnome.gtk.Label;
@@ -53,6 +54,17 @@ final class Screen {
     labelText.setString(accessibleText);
     widget.updatePropertyValue(
         new AccessibleProperty[] {AccessibleProperty.LABEL}, new Value[] {labelText});
+  }
+
+  /** The button that leads from an item to its box in the map. */
+  static Button jumpButton(String itemName, Runnable jump) {
+    Button jumpButton = Button.fromIconName("find-location-symbolic");
+    jumpButton.addCssClass("flat");
+    jumpButton.addCssClass("circular");
+    jumpButton.setTooltipText("Show how it is put together");
+    describe(jumpButton, "Show how " + itemName + " is put together");
+    jumpButton.onClicked(jump::run);
+    return jumpButton;
   }
 
   /** A label on one line. If the text is too long, it ends with "…" and a tooltip shows it. */

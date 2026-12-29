@@ -3,8 +3,10 @@ package tech.overtondata.lantern.app;
 import java.util.function.Consumer;
 import org.gnome.adw.Clamp;
 import org.gnome.gdk.Paintable;
+import org.gnome.gtk.Align;
 import org.gnome.gtk.Box;
 import org.gnome.gtk.Button;
+import org.gnome.gtk.Label;
 import org.gnome.gtk.Orientation;
 import org.gnome.gtk.Picture;
 import org.gnome.gtk.ProgressBar;
@@ -15,13 +17,23 @@ import tech.overtondata.lantern.view.PlaceTile;
 final class PlaceTileButton {
   /** Wider than any tile. */
   private static final int WIDE = 4000;
+  /** Keeps the name out of the way of the jump button. */
+  private static final int NAME_MARGIN = 28;
+  private static final int JUMP_BUTTON_MARGIN = 6;
 
   private final Clamp widget = new Clamp();
   private final Button button = new Button();
+  private final Button jumpButton;
 
-  PlaceTileButton(PlaceTile place, Consumer<String> openItem, int tileWidth) {
+  PlaceTileButton(
+      PlaceTile place,
+      Consumer<String> openItem,
+      Consumer<String> jumpToMap,
+      int tileWidth) {
     Box content = new Box(Orientation.VERTICAL, 4);
-    content.append(Screen.label(place.name(), "heading"));
+    Label nameLabel = Screen.label(place.name(), "heading");
+    nameLabel.setMarginEnd(NAME_MARGIN);
+    content.append(nameLabel);
     content.append(Screen.label(place.mountPointsText(), "dim-label"));
     place
         .usageBar()
@@ -51,7 +63,13 @@ final class PlaceTileButton {
     Screen.describe(button, place.accessibleText());
     widget.setMaximumSize(tileWidth);
     widget.setTighteningThreshold(tileWidth);
-    widget.setChild(button);
+
+    jumpButton = Screen.jumpButton(place.name(), () -> jumpToMap.accept(place.itemId()));
+    jumpButton.setHalign(Align.END);
+    jumpButton.setValign(Align.START);
+    jumpButton.setMarginTop(JUMP_BUTTON_MARGIN);
+    jumpButton.setMarginEnd(JUMP_BUTTON_MARGIN);
+    widget.setChild(TileWithJump.of(button, jumpButton));
   }
 
   /**
@@ -72,6 +90,10 @@ final class PlaceTileButton {
 
   Widget widget() {
     return widget;
+  }
+
+  Button jumpButton() {
+    return jumpButton;
   }
 
   Button button() {

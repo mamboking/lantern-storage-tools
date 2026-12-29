@@ -5,7 +5,8 @@
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
 
-number=$((20 + RANDOM % 900))
+# Parallel runs have different process numbers, so they do not share a display.
+number=$((20 + $$ % 900))
 gtk4-broadwayd --address 127.0.0.1 --port $((18000 + number)) ":$number" >/dev/null 2>&1 &
 display_process=$!
 trap 'kill "$display_process" 2>/dev/null' EXIT

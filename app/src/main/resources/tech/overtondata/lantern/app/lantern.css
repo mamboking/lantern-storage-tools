@@ -35,6 +35,11 @@
   opacity: 1;
 }
 
+/* The jump button lies on top of the yellow tile, and is not inside it. */
+.place.danger ~ button {
+  color: #2b2300;
+}
+
 .danger progressbar > trough {
   background-color: #d9bb45;
 }

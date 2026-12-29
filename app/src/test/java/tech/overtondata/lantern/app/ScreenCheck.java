@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
+import org.gnome.adw.Application;
 import org.gnome.glib.GLib;
 import org.gnome.gtk.Orientation;
 import org.gnome.gtk.Widget;
@@ -21,6 +22,15 @@ final class ScreenCheck {
 
   private final Queue<Step> steps = new ArrayDeque<>();
   private int failureCount;
+
+  /** Opens the window. Java-GI hides an error in this place, and the program never ends. */
+  void open(Application application, Runnable openWindow) {
+    int oldFailureCount = failureCount;
+    runSafely(openWindow);
+    if (failureCount > oldFailureCount) {
+      application.quit();
+    }
+  }
 
   /** Adds a step that runs some time after the step before it. */
   void after(int delayMilliseconds, Runnable action) {
@@ -81,7 +91,7 @@ final class ScreenCheck {
   private void runSafely(Runnable action) {
     try {
       action.run();
-    } catch (RuntimeException | AssertionError e) {
+    } catch (RuntimeException | Error e) {
       e.printStackTrace();
       check(e.toString(), false);
     }

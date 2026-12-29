@@ -9,6 +9,7 @@ import org.gnome.gio.ApplicationFlags;
 import org.gnome.glib.GLib;
 import org.gnome.gsk.RenderNode;
 import org.gnome.gtk.ScrolledWindow;
+import org.gnome.gtk.Settings;
 import org.gnome.gtk.Snapshot;
 import org.gnome.gtk.WidgetPaintable;
 import tech.overtondata.lantern.sample.SampleRunner;
@@ -23,12 +24,14 @@ import tech.overtondata.lantern.session.Zoom;
 /**
  * Opens the app on a saved sample instead of the storage of this computer.
  *
- * <p>Arguments: {@code <sample folder> [--unlock] [--dark] [--zoom <percent>] [--open] [--preferences] [--item <item ID>] [--height
+ * <p>Arguments: {@code <sample folder> [--unlock] [--dark] [--zoom <percent>] [--open] [--preferences] [--item <item ID>] [--jump <item ID>] [--height
  * <pixels>] [--scroll <pixels>]
  * [--name <place key>=<name>] [--screenshot <file.png>]}
  */
 public final class SampleApp {
   private static final int SCREENSHOT_DELAY_MILLISECONDS = 900;
+  private static final int JUMP_DELAY_MILLISECONDS = 500;
+  private static final int SCREENSHOT_AFTER_JUMP_MILLISECONDS = 6000;
   private static final int RETRY_DELAY_MILLISECONDS = 30;
 
   private final List<String> arguments;
@@ -77,6 +80,9 @@ public final class SampleApp {
       SessionState sessionState,
       PreferenceStore preferenceStore) {
     Screen.loadCss();
+    if (arguments.contains("--screenshot")) {
+      Settings.getDefault().setProperty("gtk-enable-animations", false);
+    }
     MainWindow mainWindow =
         new MainWindow(application, storageSession, new Appearance(preferenceStore));
     if (arguments.contains("--height")) {
@@ -93,6 +99,11 @@ public final class SampleApp {
     if (arguments.contains("--preferences")) {
       mainWindow.preferencesWindow().open(mainWindow.window());
     }
+    if (arguments.contains("--jump")) {
+      GLib.timeoutAddOnce(
+          JUMP_DELAY_MILLISECONDS,
+          () -> mainWindow.openingPage().jumpTo(argumentAfter("--jump")));
+    }
     if (arguments.contains("--screenshot")) {
       if (arguments.contains("--scroll")) {
         GLib.timeoutAddOnce(
@@ -103,7 +114,9 @@ public final class SampleApp {
                     .setValue(Integer.parseInt(argumentAfter("--scroll"))));
       }
       GLib.timeoutAddOnce(
-          SCREENSHOT_DELAY_MILLISECONDS,
+          arguments.contains("--jump")
+              ? SCREENSHOT_AFTER_JUMP_MILLISECONDS
+              : SCREENSHOT_DELAY_MILLISECONDS,
           () -> saveScreenshotAndQuit(application, mainWindow, argumentAfter("--screenshot")));
     }
   }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -249,5 +250,24 @@ class ViewBuilderTest {
           picture.items().stream().map(Item::id).collect(Collectors.toSet()),
           storageView.pagesMap().keySet());
     }
+  }
+
+  @Test
+  void everyPlaceHasABoxInItsGroup() {
+    for (StorageView storageView : List.of(lockedComputer, unlockedComputer, virtualMachine)) {
+      for (PlaceTile place : storageView.places()) {
+        GroupLine group = storageView.groupOf(place.itemId()).orElseThrow();
+        assertTrue(
+            group.rows().stream()
+                .flatMap(row -> row.boxes().stream())
+                .anyMatch(box -> box.itemId().equals(place.itemId())),
+            place.name());
+      }
+    }
+  }
+
+  @Test
+  void anUnknownItemHasNoGroup() {
+    assertEquals(Optional.empty(), virtualMachine.groupOf("no such item"));
   }
 }

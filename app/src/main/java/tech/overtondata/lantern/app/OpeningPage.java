@@ -40,6 +40,13 @@ final class OpeningPage {
   private final Set<String> openGroupIds = new HashSet<>();
   private Optional<StorageView> shownView = Optional.empty();
   private Optional<String> focusedKey = Optional.empty();
+  /** The present buttons. The keys are "place", "jump" or "box", and the item ID. */
+  private Map<String, Button> buttonsMap = new HashMap<>();
+  private Map<String, ExpanderRow> rowsMap = new HashMap<>();
+  private Map<String, GroupMap> groupMapsMap = new HashMap<>();
+  /** The target of the active jump. A refresh starts the jump again on the new widgets. */
+  private Optional<String> jumpItemId = Optional.empty();
+  private Jump jump;
 
   OpeningPage(Consumer<String> openItem, Appearance appearance) {
     this.openItem = openItem;
@@ -90,7 +97,10 @@ final class OpeningPage {
     }
     shownView = Optional.of(storageView);
     Optional<String> oldFocusedKey = focusedKey;
-    Map<String, Button> buttonsMap = new HashMap<>();
+    stopJump();
+    buttonsMap = new HashMap<>();
+    rowsMap = new HashMap<>();
+    groupMapsMap = new HashMap<>();
 
     Box content = new Box(Orientation.VERTICAL, 12);
     content.setMarginTop(24);
@@ -98,21 +108,73 @@ final class OpeningPage {
     content.setMarginStart(SIDE_MARGIN);
     content.setMarginEnd(SIDE_MARGIN);
     content.append(Screen.label("Places", "title-4"));
-    content.append(places(storageView, buttonsMap));
+    content.append(places(storageView));
     if (!storageView.morePlacesText().isEmpty()) {
       content.append(Screen.longLabel(storageView.morePlacesText(), "dim-label"));
     }
     var groupsHeading = Screen.label("How it is put together", "title-4");
     groupsHeading.setMarginTop(12);
     content.append(groupsHeading);
-    content.append(groups(storageView, buttonsMap));
+    content.append(groups(storageView));
 
     buttonsMap.forEach(this::rememberFocus);
     // The new content has no layout yet, so a change of the focus scrolls to the top.
     double scrollPosition = scrolledWindow.getVadjustment().getValue();
     clamp.setChild(content);
-    oldFocusedKey.map(buttonsMap::get).ifPresent(Widget::grabFocus);
+    if (jumpItemId.isEmpty()) {
+      oldFocusedKey.map(buttonsMap::get).ifPresent(Widget::grabFocus);
+    }
     scrolledWindow.getVadjustment().setValue(scrollPosition);
+    jumpItemId.ifPresent(this::startJump);
+  }
+
+  /** Opens the line of the item, scrolls to its box and moves the focus there. */
+  void jumpTo(String itemId) {
+    cancelJump();
+    startJump(itemId);
+  }
+
+  private void startJump(String itemId) {
+    Optional<GroupLine> group = shownView.flatMap(storageView -> storageView.groupOf(itemId));
+    if (group.isEmpty()) {
+      jumpItemId = Optional.empty();
+      return;
+    }
+    String groupId = group.get().groupId();
+    jumpItemId = Optional.of(itemId);
+    jump =
+        new Jump(
+            scrolledWindow,
+            groupMapsMap.get(groupId).scrolledWindow(),
+            rowsMap.get(groupId),
+            buttonsMap.get("box " + itemId),
+            () -> jumpItemId = Optional.empty());
+    jump.start();
+  }
+
+  /** The person did something else, so the jump must not move the focus later. */
+  void cancelJump() {
+    stopJump();
+    jumpItemId = Optional.empty();
+  }
+
+  private void stopJump() {
+    if (jump != null) {
+      jump.cancel();
+    }
+  }
+
+  Optional<String> focusedKey() {
+    return focusedKey;
+  }
+
+  /** For the tests. The key is "place", "jump" or "box", a space and the item ID. */
+  Button button(String key) {
+    return buttonsMap.get(key);
+  }
+
+  ExpanderRow groupRow(String groupId) {
+    return rowsMap.get(groupId);
   }
 
   /** For the sample app, which takes screenshots of the open maps. */
@@ -122,19 +184,21 @@ final class OpeningPage {
     showAgain();
   }
 
-  private Widget places(StorageView storageView, Map<String, Button> buttonsMap) {
+  private Widget places(StorageView storageView) {
     WrapBox tiles = new WrapBox();
     tiles.setChildSpacing(12);
     tiles.setLineSpacing(12);
     for (PlaceTile place : storageView.places()) {
-      PlaceTileButton tile = new PlaceTileButton(place, openItem, appearance.scaled(TILE_WIDTH));
+      PlaceTileButton tile = new PlaceTileButton(
+              place, openItem, this::jumpTo, appearance.scaled(TILE_WIDTH));
       buttonsMap.put("place " + place.itemId(), tile.button());
+      buttonsMap.put("jump " + place.itemId(), tile.jumpButton());
       tiles.append(tile.widget());
     }
     return tiles;
   }
 
-  private Widget groups(StorageView storageView, Map<String, Button> buttonsMap) {
+  private Widget groups(StorageView storageView) {
     ListBox lines = new ListBox();
     lines.addCssClass("boxed-list");
     lines.setSelectionMode(SelectionMode.NONE);
@@ -143,12 +207,15 @@ final class OpeningPage {
       groupMap
           .buttonsMap()
           .forEach((itemId, button) -> buttonsMap.put("box " + itemId, button));
-      lines.append(groupRow(group, groupMap));
+      ExpanderRow row = groupRow(group, groupMap);
+      groupMapsMap.put(group.groupId(), groupMap);
+      rowsMap.put(group.groupId(), row);
+      lines.append(row);
     }
     return lines;
   }
 
-  private Widget groupRow(GroupLine group, GroupMap groupMap) {
+  private ExpanderRow groupRow(GroupLine group, GroupMap groupMap) {
     ExpanderRow row = new ExpanderRow();
     row.setUseMarkup(false);
     row.setTitle(group.title());
@@ -167,7 +234,7 @@ final class OpeningPage {
     ListBoxRow mapRow = new ListBoxRow();
     mapRow.setActivatable(false);
     mapRow.setFocusable(false);
-    mapRow.setChild(groupMap.widget());
+    mapRow.setChild(groupMap.scrolledWindow());
     row.addRow(mapRow);
     row.setExpanded(openGroupIds.contains(group.groupId()));
     row.onNotify(
@@ -177,6 +244,9 @@ final class OpeningPage {
             openGroupIds.add(group.groupId());
           } else {
             openGroupIds.remove(group.groupId());
+            if (jumpItemId.flatMap(shownView.orElseThrow()::groupOf).equals(Optional.of(group))) {
+              cancelJump();
+            }
           }
         });
     return row;
