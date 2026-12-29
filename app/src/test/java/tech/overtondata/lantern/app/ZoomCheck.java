@@ -1,0 +1,185 @@
+package tech.overtondata.lantern.app;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.gnome.adw.Application;
+import org.gnome.adw.StyleManager;
+import org.gnome.gio.ApplicationFlags;
+import org.gnome.gtk.Button;
+import org.gnome.gtk.Label;
+import org.gnome.gtk.ScrolledWindow;
+import org.gnome.gtk.Settings;
+import tech.overtondata.lantern.sample.SampleRunner;
+import tech.overtondata.lantern.session.NameStore;
+import tech.overtondata.lantern.session.PreferenceStore;
+import tech.overtondata.lantern.session.Preferences;
+import tech.overtondata.lantern.session.SessionState;
+import tech.overtondata.lantern.session.StorageSession;
+import tech.overtondata.lantern.session.Theme;
+import tech.overtondata.lantern.session.Zoom;
+
+/** Changes the zoom and the theme of the real window. Ends with code 1 after a failure. */
+public final class ZoomCheck {
+  private static final int WAIT = 1500;
+
+  private final ScreenCheck screenCheck = new ScreenCheck();
+  private final StorageSession storageSession;
+  private final SessionState sessionState;
+  private final Path preferencesFile;
+  private final Path normalFile;
+  private Appearance appearance;
+  private MainWindow mainWindow;
+  private int nameHeight;
+  private int windowWidth;
+  private double scrollPosition;
+
+  private ZoomCheck() throws IOException {
+    Path folder = Files.createTempDirectory("lantern-zoom");
+    preferencesFile = folder.resolve("preferences.json");
+    normalFile = Files.writeString(folder.resolve("normal-file"), "");
+    storageSession =
+        new StorageSession(
+            new SampleRunner(Path.of("samples/virtual-machine")),
+            new NameStore(folder.resolve("names.json")),
+            Clock.systemDefaultZone());
+    sessionState = storageSession.unlock().join();
+  }
+
+  public static void main(String[] arguments) throws IOException {
+    Screen.loadGLib();
+    System.exit(new ZoomCheck().run());
+  }
+
+  private int run() {
+    Application application =
+        new Application(LanternApp.APPLICATION_ID + ".Check", ApplicationFlags.NON_UNIQUE);
+    application.onActivate(() -> open(application));
+    application.run(null);
+    storageSession.close();
+    return screenCheck.exitCode();
+  }
+
+  private void open(Application application) {
+    Screen.loadCss();
+    appearance = new Appearance(new PreferenceStore(preferencesFile));
+    mainWindow = new MainWindow(application, storageSession, appearance);
+    mainWindow.window().setDefaultSize(500, 700);
+    mainWindow.show(sessionState);
+    mainWindow.openingPage().openAllGroups();
+    mainWindow.window().present();
+    addSteps();
+    screenCheck.start(application::quit);
+  }
+
+  private void addSteps() {
+    screenCheck.after(WAIT, this::checkDefaultSize);
+    screenCheck.after(0, this::scrollToABox);
+    screenCheck.after(WAIT, () -> scrollPosition = pageScroll().getVadjustment().getValue());
+    screenCheck.after(0, () -> appearance.setZoom(Zoom.PERCENT_90));
+    screenCheck.after(WAIT, this::checkScrollAndFocus);
+    screenCheck.after(0, () -> appearance.setZoom(Zoom.PERCENT_200));
+    screenCheck.after(
+        WAIT,
+        () -> {
+          screenCheck.checkNear(
+              "2. the text is twice as high", 2 * nameHeight, currentNameHeight(), 2);
+          checkWindowWidth("3. the window keeps its width at 200%");
+        });
+    screenCheck.after(
+        0, () -> Settings.getDefault().setProperty("gtk-xft-dpi", 196608));
+    screenCheck.after(
+        WAIT,
+        () -> {
+          screenCheck.checkNear(
+              "4. the zoom multiplies the text size of the desktop",
+              4 * nameHeight,
+              currentNameHeight(),
+              4);
+          checkWindowWidth("4. the window keeps its width with large desktop text");
+        });
+    screenCheck.after(0, () -> Settings.getDefault().setProperty("gtk-xft-dpi", 98304));
+    screenCheck.after(0, () -> appearance.setTheme(Theme.LIGHT));
+    screenCheck.after(
+        WAIT, () -> screenCheck.check("5. light theme", !StyleManager.getDefault().getDark()));
+    screenCheck.after(0, () -> appearance.setTheme(Theme.DARK));
+    screenCheck.after(
+        WAIT,
+        () -> {
+          screenCheck.check("5. dark theme", StyleManager.getDefault().getDark());
+          screenCheck.check(
+              "6. the choices stay after a restart",
+              new PreferenceStore(preferencesFile)
+                  .read()
+                  .equals(new Preferences(Theme.DARK, Zoom.PERCENT_200)));
+        });
+    screenCheck.after(0, this::checkFailedSave);
+    screenCheck.after(WAIT, this::checkTextAfterFailedSave);
+  }
+
+  private void checkDefaultSize() {
+    boolean smallText =
+        ScreenCheck.widgetsOf(Label.class, mainWindow.openingPage().widget()).stream()
+            .anyMatch(
+                label -> label.hasCssClass("caption") || label.hasCssClass("caption-heading"));
+    screenCheck.check("1. the opening page has no small text", !smallText);
+    nameHeight = currentNameHeight();
+    windowWidth = mainWindow.window().getWidth();
+  }
+
+  private void scrollToABox() {
+    ScreenCheck.widgetsOf(Button.class, pageScroll()).stream()
+        .filter(button -> button.hasCssClass("map-box"))
+        .skip(12)
+        .findFirst()
+        .orElseThrow()
+        .grabFocus();
+  }
+
+  private void checkScrollAndFocus() {
+    screenCheck.checkNear(
+        "the scroll position stays after a zoom",
+        scrollPosition,
+        pageScroll().getVadjustment().getValue(),
+        120);
+    screenCheck.check(
+        "the focus stays after a zoom",
+        mainWindow.window().getFocus() instanceof Button button && button.hasCssClass("map-box"));
+  }
+
+  private void checkFailedSave() {
+    Appearance failingAppearance =
+        new Appearance(new PreferenceStore(normalFile.resolve("preferences.json")));
+    AtomicInteger reportCount = new AtomicInteger();
+    failingAppearance.onSaveFailed(failure -> reportCount.incrementAndGet());
+    failingAppearance.setZoom(Zoom.PERCENT_150);
+    screenCheck.check("7. a failed save is reported once", reportCount.get() == 1);
+    screenCheck.check(
+        "7. the choice applies without a save",
+        failingAppearance.preferences().zoom() == Zoom.PERCENT_150);
+  }
+
+  private void checkTextAfterFailedSave() {
+    screenCheck.checkNear(
+        "7. the text changes without a save", 1.5 * nameHeight, currentNameHeight(), 2);
+  }
+
+  private ScrolledWindow pageScroll() {
+    return (ScrolledWindow) mainWindow.openingPage().widget();
+  }
+
+  private int currentNameHeight() {
+    return ScreenCheck.naturalHeight(
+        ScreenCheck.widgetsOf(Label.class, mainWindow.openingPage().widget()).stream()
+            .filter(label -> label.hasCssClass("heading"))
+            .findFirst()
+            .orElseThrow());
+  }
+
+  private void checkWindowWidth(String point) {
+    screenCheck.checkNear(point, windowWidth, mainWindow.window().getWidth(), 0);
+  }
+}

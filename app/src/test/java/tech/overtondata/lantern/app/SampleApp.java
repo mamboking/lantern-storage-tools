@@ -5,8 +5,6 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import org.gnome.adw.Application;
-import org.gnome.adw.ColorScheme;
-import org.gnome.adw.StyleManager;
 import org.gnome.gio.ApplicationFlags;
 import org.gnome.glib.GLib;
 import org.gnome.gsk.RenderNode;
@@ -15,13 +13,17 @@ import org.gnome.gtk.Snapshot;
 import org.gnome.gtk.WidgetPaintable;
 import tech.overtondata.lantern.sample.SampleRunner;
 import tech.overtondata.lantern.session.NameStore;
+import tech.overtondata.lantern.session.PreferenceStore;
+import tech.overtondata.lantern.session.Preferences;
 import tech.overtondata.lantern.session.SessionState;
 import tech.overtondata.lantern.session.StorageSession;
+import tech.overtondata.lantern.session.Theme;
+import tech.overtondata.lantern.session.Zoom;
 
 /**
  * Opens the app on a saved sample instead of the storage of this computer.
  *
- * <p>Arguments: {@code <sample folder> [--unlock] [--dark] [--open] [--item <item ID>] [--height
+ * <p>Arguments: {@code <sample folder> [--unlock] [--dark] [--zoom <percent>] [--open] [--item <item ID>] [--height
  * <pixels>] [--scroll <pixels>]
  * [--name <place key>=<name>] [--screenshot <file.png>]}
  */
@@ -41,12 +43,17 @@ public final class SampleApp {
   }
 
   private void run() throws Exception {
-    NameStore nameStore =
-        new NameStore(Files.createTempDirectory("lantern-sample").resolve("names.json"));
+    Path folder = Files.createTempDirectory("lantern-sample");
+    NameStore nameStore = new NameStore(folder.resolve("names.json"));
     if (arguments.contains("--name")) {
       String[] keyAndName = argumentAfter("--name").split("=", 2);
       nameStore.saveName(keyAndName[0], keyAndName[1]);
     }
+    PreferenceStore preferenceStore = new PreferenceStore(folder.resolve("preferences.json"));
+    Theme theme = arguments.contains("--dark") ? Theme.DARK : Theme.LIGHT;
+    int zoomPercent =
+        arguments.contains("--zoom") ? Integer.parseInt(argumentAfter("--zoom")) : 100;
+    preferenceStore.save(new Preferences(theme, Zoom.ofPercent(zoomPercent).orElseThrow()));
     StorageSession storageSession =
         new StorageSession(
             new SampleRunner(Path.of(arguments.getFirst())), nameStore, Clock.systemDefaultZone());
@@ -55,7 +62,7 @@ public final class SampleApp {
             .join();
     Application application =
         new Application(LanternApp.APPLICATION_ID + ".Sample", ApplicationFlags.NON_UNIQUE);
-    application.onActivate(() -> open(application, storageSession, sessionState));
+    application.onActivate(() -> open(application, storageSession, sessionState, preferenceStore));
     application.run(null);
     storageSession.close();
   }
@@ -65,12 +72,13 @@ public final class SampleApp {
   }
 
   private void open(
-      Application application, StorageSession storageSession, SessionState sessionState) {
+      Application application,
+      StorageSession storageSession,
+      SessionState sessionState,
+      PreferenceStore preferenceStore) {
     Screen.loadCss();
-    StyleManager.getDefault()
-        .setColorScheme(
-            arguments.contains("--dark") ? ColorScheme.FORCE_DARK : ColorScheme.FORCE_LIGHT);
-    MainWindow mainWindow = new MainWindow(application, storageSession);
+    MainWindow mainWindow =
+        new MainWindow(application, storageSession, new Appearance(preferenceStore));
     if (arguments.contains("--height")) {
       mainWindow.window().setDefaultSize(940, Integer.parseInt(argumentAfter("--height")));
     }

@@ -28,22 +28,45 @@ import tech.overtondata.lantern.view.StorageView;
 
 /** The opening screen: the places, and below them how the storage is put together. */
 final class OpeningPage {
-  private static final int CONTENT_WIDTH = 880;
+  private static final int CONTENT_WIDTH = 844;
+  private static final int SIDE_MARGIN = 18;
+  /** Three tiles fit in one line of the content. */
+  private static final int TILE_WIDTH = 270;
 
   private final Consumer<String> openItem;
+  private final Appearance appearance;
   private final ScrolledWindow scrolledWindow = new ScrolledWindow();
   private final Clamp clamp = new Clamp();
   private final Set<String> openGroupIds = new HashSet<>();
   private Optional<StorageView> shownView = Optional.empty();
   private Optional<String> focusedKey = Optional.empty();
 
-  OpeningPage(Consumer<String> openItem) {
+  OpeningPage(Consumer<String> openItem, Appearance appearance) {
     this.openItem = openItem;
-    clamp.setMaximumSize(CONTENT_WIDTH);
-    clamp.setTighteningThreshold(CONTENT_WIDTH);
+    this.appearance = appearance;
+    setContentWidth();
     scrolledWindow.setPolicy(PolicyType.NEVER, PolicyType.AUTOMATIC);
     clamp.setChild(loadingSign());
     scrolledWindow.setChild(clamp);
+  }
+
+  private void setContentWidth() {
+    // The margins keep their size, so that three tiles also fit at a small zoom.
+    int contentWidth = appearance.scaled(CONTENT_WIDTH) + 2 * SIDE_MARGIN;
+    clamp.setMaximumSize(contentWidth);
+    clamp.setTighteningThreshold(contentWidth);
+  }
+
+  /** Builds the content again, because the widths of the tiles follow the zoom. */
+  void applyZoom() {
+    setContentWidth();
+    showAgain();
+  }
+
+  private void showAgain() {
+    Optional<StorageView> oldView = shownView;
+    shownView = Optional.empty();
+    oldView.ifPresent(this::show);
   }
 
   /** Stays until the first picture is ready. */
@@ -72,12 +95,12 @@ final class OpeningPage {
     Box content = new Box(Orientation.VERTICAL, 12);
     content.setMarginTop(24);
     content.setMarginBottom(24);
-    content.setMarginStart(18);
-    content.setMarginEnd(18);
+    content.setMarginStart(SIDE_MARGIN);
+    content.setMarginEnd(SIDE_MARGIN);
     content.append(Screen.label("Places", "title-4"));
     content.append(places(storageView, buttonsMap));
     if (!storageView.morePlacesText().isEmpty()) {
-      content.append(Screen.longLabel(storageView.morePlacesText(), "caption", "dim-label"));
+      content.append(Screen.longLabel(storageView.morePlacesText(), "dim-label"));
     }
     var groupsHeading = Screen.label("How it is put together", "title-4");
     groupsHeading.setMarginTop(12);
@@ -85,16 +108,18 @@ final class OpeningPage {
     content.append(groups(storageView, buttonsMap));
 
     buttonsMap.forEach(this::rememberFocus);
+    // The new content has no layout yet, so a change of the focus scrolls to the top.
+    double scrollPosition = scrolledWindow.getVadjustment().getValue();
     clamp.setChild(content);
     oldFocusedKey.map(buttonsMap::get).ifPresent(Widget::grabFocus);
+    scrolledWindow.getVadjustment().setValue(scrollPosition);
   }
 
   /** For the sample app, which takes screenshots of the open maps. */
   void openAllGroups() {
     StorageView storageView = shownView.orElseThrow();
     storageView.groups().forEach(group -> openGroupIds.add(group.groupId()));
-    shownView = Optional.empty();
-    show(storageView);
+    showAgain();
   }
 
   private Widget places(StorageView storageView, Map<String, Button> buttonsMap) {
@@ -102,7 +127,7 @@ final class OpeningPage {
     tiles.setChildSpacing(12);
     tiles.setLineSpacing(12);
     for (PlaceTile place : storageView.places()) {
-      PlaceTileButton tile = new PlaceTileButton(place, openItem);
+      PlaceTileButton tile = new PlaceTileButton(place, openItem, appearance.scaled(TILE_WIDTH));
       buttonsMap.put("place " + place.itemId(), tile.button());
       tiles.append(tile.widget());
     }
@@ -129,14 +154,14 @@ final class OpeningPage {
     row.setTitle(group.title());
     row.setSubtitle(group.technology());
     if (!group.unusedText().isEmpty()) {
-      row.addSuffix(Screen.label(group.unusedText(), "caption", "dim-label"));
+      row.addSuffix(Screen.label(group.unusedText(), "dim-label"));
     }
     if (!group.dangerText().isEmpty()) {
       Box danger = new Box(Orientation.HORIZONTAL, 6);
       danger.setValign(Align.CENTER);
       danger.addCssClass("warning");
       danger.append(Image.fromIconName("dialog-warning-symbolic"));
-      danger.append(Screen.label(group.dangerText(), "caption"));
+      danger.append(Screen.label(group.dangerText()));
       row.addSuffix(danger);
     }
     ListBoxRow mapRow = new ListBoxRow();

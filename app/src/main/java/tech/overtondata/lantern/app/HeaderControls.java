@@ -15,6 +15,7 @@ final class HeaderControls {
     Screen.describe(refreshButton, "Refresh");
     refreshButton.onClicked(refresh::run);
     unlockButton.onClicked(unlock::run);
+    unlockButton.setCanShrink(true);
     unlockButton.setVisible(false);
     headerBar.packEnd(unlockButton);
     headerBar.packEnd(refreshButton);

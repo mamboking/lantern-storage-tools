@@ -13,6 +13,7 @@ import org.gnome.gtk.Gtk;
 import org.gnome.gtk.Label;
 import org.gnome.gtk.Widget;
 import org.gnome.pango.EllipsizeMode;
+import org.gnome.pango.WrapMode;
 import org.javagi.gobject.types.Types;
 
 /** Small helpers for all screens. Except for loadGLib, call them only after the app started. */
@@ -66,12 +67,13 @@ final class Screen {
     return label;
   }
 
-  /** A label that uses as many lines as the text needs. */
+  /** A label that uses as many lines as the text needs. A long word also breaks. */
   static Label longLabel(String text, String... cssClasses) {
     Label label = label(text, cssClasses);
     label.setEllipsize(EllipsizeMode.NONE);
     label.setTooltipText(null);
     label.setWrap(true);
+    label.setWrapMode(WrapMode.WORD_CHAR);
     return label;
   }
 }

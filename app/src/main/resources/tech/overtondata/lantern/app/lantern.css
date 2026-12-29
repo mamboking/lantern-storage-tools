@@ -8,6 +8,11 @@
   border-radius: 8px;
 }
 
+/* Buttons have bold text. Only the name stays bold. */
+.map-box .dim-label {
+  font-weight: normal;
+}
+
 .map-box.unused {
   border-style: dashed;
   border-color: alpha(currentColor, 0.4);
@@ -36,4 +41,14 @@
 
 .danger progressbar > trough > progress {
   background-color: #6b4700;
+}
+
+/* The small text in the rows of GNOME gets the normal size. */
+row label.subtitle,
+row.property label.title {
+  font-size: 1em;
+}
+
+.map-column {
+  min-width: 9em;
 }

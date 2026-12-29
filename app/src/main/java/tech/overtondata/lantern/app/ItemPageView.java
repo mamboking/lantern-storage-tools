@@ -33,6 +33,7 @@ final class ItemPageView {
   private final String itemId;
   private final Consumer<String> openItem;
   private final HeaderControls headerControls;
+  private final Appearance appearance;
   private final NavigationPage navigationPage;
   private final Button renameButton = Button.withLabel("Rename…");
   private final Clamp clamp = new Clamp();
@@ -43,14 +44,17 @@ final class ItemPageView {
       ItemPage itemPage,
       Consumer<String> openItem,
       Consumer<ItemPage> askForName,
-      HeaderControls headerControls) {
+      HeaderControls headerControls,
+      Appearance appearance) {
     this.itemId = itemPage.itemId();
     this.openItem = openItem;
     this.headerControls = headerControls;
+    this.appearance = appearance;
+    renameButton.setCanShrink(true);
     renameButton.onClicked(() -> askForName.accept(this.itemPage));
     headerControls.headerBar().packStart(renameButton);
 
-    clamp.setMaximumSize(CONTENT_WIDTH);
+    applyZoom();
     ScrolledWindow scrolledWindow = new ScrolledWindow();
     scrolledWindow.setPolicy(PolicyType.NEVER, PolicyType.AUTOMATIC);
     scrolledWindow.setChild(clamp);
@@ -59,6 +63,10 @@ final class ItemPageView {
     toolbarView.setContent(scrolledWindow);
     navigationPage = new NavigationPage(toolbarView, itemPage.title());
     show(itemPage);
+  }
+
+  void applyZoom() {
+    clamp.setMaximumSize(appearance.scaled(CONTENT_WIDTH));
   }
 
   String itemId() {
@@ -129,7 +137,7 @@ final class ItemPageView {
     card.addCssClass("place");
     card.append(Screen.longLabel(problem.message(), "heading"));
     if (!problem.errorText().isEmpty()) {
-      var errorLabel = Screen.longLabel(problem.errorText(), "monospace", "caption");
+      var errorLabel = Screen.longLabel(problem.errorText(), "monospace");
       errorLabel.setSelectable(true);
       card.append(errorLabel);
     }
@@ -197,7 +205,7 @@ final class ItemPageView {
     addHeading(content, "How " + itemPage.title() + " is built");
     content.append(
         Screen.longLabel(
-            "Your files are at the top. The hardware is at the bottom.", "caption", "dim-label"));
+            "Your files are at the top. The hardware is at the bottom.", "dim-label"));
     ListBox layerRows = rows();
     itemPage.builtFrom().forEach(layer -> layerRows.append(layerRow(layer)));
     content.append(layerRows);
@@ -208,7 +216,7 @@ final class ItemPageView {
     layerRow.setUseMarkup(false);
     layerRow.setTitle(layer.layerName());
     layerRow.setSubtitle(layer.name());
-    layerRow.addSuffix(Screen.label(layer.summary(), "caption", "dim-label"));
+    layerRow.addSuffix(Screen.label(layer.summary(), "dim-label"));
     layer
         .problem()
         .ifPresent(problem -> layerRow.addRow(row(problem.message(), problem.errorText())));

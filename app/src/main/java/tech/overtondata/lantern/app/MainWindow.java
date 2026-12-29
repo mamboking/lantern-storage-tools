@@ -35,11 +35,12 @@ final class MainWindow {
   private static final Duration RECENT = Duration.ofSeconds(5);
 
   private final StorageSession storageSession;
+  private final Appearance appearance;
   private final ApplicationWindow window;
   private final ToastOverlay toastOverlay = new ToastOverlay();
   private final NavigationView navigationView = new NavigationView();
   private final NavigationPage openingNavigationPage;
-  private final OpeningPage openingPage = new OpeningPage(this::openItem);
+  private final OpeningPage openingPage;
   private final HeaderControls openingControls = new HeaderControls(this::refresh, this::unlock);
   private final Banner problemBanner = new Banner("");
   private final Label readAtLabel = Screen.label("", "caption", "dim-label");
@@ -47,8 +48,10 @@ final class MainWindow {
   private Optional<SessionState> shownState = Optional.empty();
   private boolean promptOpen;
 
-  MainWindow(Application application, StorageSession storageSession) {
+  MainWindow(Application application, StorageSession storageSession, Appearance appearance) {
     this.storageSession = storageSession;
+    this.appearance = appearance;
+    openingPage = new OpeningPage(this::openItem, appearance);
     problemBanner.setUseMarkup(false);
     problemBanner.setButtonLabel("Show");
     problemBanner.onButtonClicked(this::showProblems);
@@ -80,6 +83,10 @@ final class MainWindow {
     refreshAction.onActivate(parameter -> refresh());
     window.addAction(refreshAction);
     application.setAccelsForAction("win.refresh", new String[] {"<Control>r", "F5"});
+    appearance.onChange(this::applyZoom);
+    appearance.onSaveFailed(
+        failure ->
+            showToastWithText("The app could not save the preferences.", failure.toString()));
   }
 
   void present() {
@@ -93,6 +100,11 @@ final class MainWindow {
 
   OpeningPage openingPage() {
     return openingPage;
+  }
+
+  private void applyZoom() {
+    openingPage.applyZoom();
+    openPages.forEach(ItemPageView::applyZoom);
   }
 
   private void refresh() {
@@ -200,7 +212,8 @@ final class MainWindow {
             sessionState.storageView().pagesMap().get(itemId),
             this::openItem,
             this::askForName,
-            new HeaderControls(this::refresh, this::unlock));
+            new HeaderControls(this::refresh, this::unlock),
+            appearance);
     openPages.add(itemPageView);
     showControls();
     navigationView.push(itemPageView.page());

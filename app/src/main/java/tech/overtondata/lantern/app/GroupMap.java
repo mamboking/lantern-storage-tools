@@ -22,8 +22,6 @@ import tech.overtondata.lantern.view.MapBox;
 
 /** The map of one group. Each row is a layer, with the files at the top. */
 final class GroupMap {
-  private static final int SMALLEST_COLUMN_WIDTH = 110;
-
   private final ScrolledWindow widget = new ScrolledWindow();
   private final Map<String, Button> buttonsMap = new LinkedHashMap<>();
 
@@ -42,7 +40,6 @@ final class GroupMap {
       Label layerName = new Label(row.layerName());
       layerName.setXalign(0);
       layerName.setMarginEnd(8);
-      layerName.addCssClass("caption");
       layerName.addCssClass("dim-label");
       grid.attach(layerName, 0, index + 1, 1, 1);
       for (MapBox box : row.boxes()) {
@@ -62,7 +59,7 @@ final class GroupMap {
     SizeGroup sizeGroup = new SizeGroup(SizeGroupMode.HORIZONTAL);
     for (int column = 1; column <= columnCount; column++) {
       Box spacer = new Box(Orientation.HORIZONTAL, 0);
-      spacer.setSizeRequest(SMALLEST_COLUMN_WIDTH, 0);
+      spacer.addCssClass("map-column");
       spacer.setHexpand(true);
       sizeGroup.addWidget(spacer);
       grid.attach(spacer, column, 0, 1, 1);
@@ -71,8 +68,8 @@ final class GroupMap {
 
   private static Button boxButton(MapBox box, Consumer<String> openItem) {
     Box content = new Box(Orientation.VERTICAL, 0);
-    content.append(narrowLabel(box.name(), "caption-heading"));
-    content.append(narrowLabel(box.secondLine(), "caption", "dim-label"));
+    content.append(narrowLabel(box.name(), "heading"));
+    content.append(narrowLabel(box.secondLine(), "dim-label"));
     Button button = new Button();
     button.setChild(content);
     button.addCssClass("map-box");

@@ -7,6 +7,7 @@ import tech.overtondata.lantern.command.HostCommandRunner;
 import tech.overtondata.lantern.command.RootPrompt;
 import tech.overtondata.lantern.command.StorageAccess;
 import tech.overtondata.lantern.session.NameStore;
+import tech.overtondata.lantern.session.PreferenceStore;
 import tech.overtondata.lantern.session.StorageSession;
 
 /** Starts the app on the storage of this computer. */
@@ -40,7 +41,10 @@ public final class LanternApp {
             new HostCommandRunner(StorageAccess.READ_ONLY, RootPrompt.PKEXEC),
             NameStore.inDataFolder(),
             Clock.systemDefaultZone());
-    mainWindow = new MainWindow(application, storageSession);
+    mainWindow = new MainWindow(
+            application,
+            storageSession,
+            new Appearance(PreferenceStore.inConfigurationFolder()));
     mainWindow.present();
   }
 }
