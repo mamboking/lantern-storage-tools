@@ -23,7 +23,7 @@ import tech.overtondata.lantern.session.Zoom;
 /**
  * Opens the app on a saved sample instead of the storage of this computer.
  *
- * <p>Arguments: {@code <sample folder> [--unlock] [--dark] [--zoom <percent>] [--open] [--item <item ID>] [--height
+ * <p>Arguments: {@code <sample folder> [--unlock] [--dark] [--zoom <percent>] [--open] [--preferences] [--item <item ID>] [--height
  * <pixels>] [--scroll <pixels>]
  * [--name <place key>=<name>] [--screenshot <file.png>]}
  */
@@ -90,6 +90,9 @@ public final class SampleApp {
       mainWindow.openItem(argumentAfter("--item"));
     }
     mainWindow.window().present();
+    if (arguments.contains("--preferences")) {
+      mainWindow.preferencesWindow().open(mainWindow.window());
+    }
     if (arguments.contains("--screenshot")) {
       if (arguments.contains("--scroll")) {
         GLib.timeoutAddOnce(

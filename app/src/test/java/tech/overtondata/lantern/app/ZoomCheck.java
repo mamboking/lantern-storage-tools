@@ -116,6 +116,9 @@ public final class ZoomCheck {
                   .read()
                   .equals(new Preferences(Theme.DARK, Zoom.PERCENT_200)));
         });
+    screenCheck.after(0, this::checkShortcuts);
+    screenCheck.after(0, () -> activate("win.preferences"));
+    screenCheck.after(WAIT, this::checkPreferencesWindow);
     screenCheck.after(0, this::checkFailedSave);
     screenCheck.after(WAIT, this::checkTextAfterFailedSave);
   }
@@ -148,6 +151,42 @@ public final class ZoomCheck {
     screenCheck.check(
         "the focus stays after a zoom",
         mainWindow.window().getFocus() instanceof Button button && button.hasCssClass("map-box"));
+  }
+
+  private void activate(String actionName) {
+    mainWindow.window().activateActionVariant(actionName, null);
+  }
+
+  private void checkZoom(String point, Zoom zoom) {
+    screenCheck.check(point, appearance.preferences().zoom() == zoom);
+  }
+
+  private void checkShortcuts() {
+    appearance.setZoom(Zoom.PERCENT_200);
+    activate("win.zoom-in");
+    checkZoom("9. the largest step stays", Zoom.PERCENT_200);
+    appearance.setZoom(Zoom.PERCENT_100);
+    activate("win.zoom-in");
+    checkZoom("8. one step larger", Zoom.PERCENT_110);
+    activate("win.zoom-out");
+    activate("win.zoom-out");
+    checkZoom("8. two steps smaller", Zoom.PERCENT_90);
+    activate("win.zoom-reset");
+    checkZoom("8. back to 100%", Zoom.PERCENT_100);
+  }
+
+  private void checkPreferencesWindow() {
+    PreferencesWindow preferencesWindow = mainWindow.preferencesWindow();
+    activate("win.zoom-in");
+    screenCheck.check(
+        "10. the open dialog shows the new zoom",
+        preferencesWindow.zoomRow().getSelected() == Zoom.PERCENT_110.ordinal());
+    preferencesWindow.zoomRow().setSelected(7);
+    checkZoom("11. the row changes the zoom", Zoom.PERCENT_200);
+    appearance.setTheme(Theme.SYSTEM);
+    preferencesWindow.themeRow().setSelected(2);
+    screenCheck.check(
+        "11. the row changes the theme", appearance.preferences().theme() == Theme.DARK);
   }
 
   private void checkFailedSave() {

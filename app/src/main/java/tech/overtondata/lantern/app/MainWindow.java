@@ -24,6 +24,7 @@ import org.gnome.gtk.Orientation;
 import org.gnome.gtk.Widget;
 import tech.overtondata.lantern.command.HostAccessException;
 import tech.overtondata.lantern.model.Problem;
+import tech.overtondata.lantern.session.Preferences;
 import tech.overtondata.lantern.session.SessionState;
 import tech.overtondata.lantern.session.StorageSession;
 import tech.overtondata.lantern.session.UnlockOutcome;
@@ -41,6 +42,7 @@ final class MainWindow {
   private final NavigationView navigationView = new NavigationView();
   private final NavigationPage openingNavigationPage;
   private final OpeningPage openingPage;
+  private final PreferencesWindow preferencesWindow;
   private final HeaderControls openingControls = new HeaderControls(this::refresh, this::unlock);
   private final Banner problemBanner = new Banner("");
   private final Label readAtLabel = Screen.label("", "caption", "dim-label");
@@ -51,6 +53,7 @@ final class MainWindow {
   MainWindow(Application application, StorageSession storageSession, Appearance appearance) {
     this.storageSession = storageSession;
     this.appearance = appearance;
+    preferencesWindow = new PreferencesWindow(appearance);
     openingPage = new OpeningPage(this::openItem, appearance);
     problemBanner.setUseMarkup(false);
     problemBanner.setButtonLabel("Show");
@@ -79,14 +82,41 @@ final class MainWindow {
     window.setDefaultSize(940, 760);
     window.setContent(toastOverlay);
     window.onNotify("is-active", property -> refreshAfterFocus());
-    SimpleAction refreshAction = new SimpleAction("refresh", null);
-    refreshAction.onActivate(parameter -> refresh());
-    window.addAction(refreshAction);
-    application.setAccelsForAction("win.refresh", new String[] {"<Control>r", "F5"});
+    addAction(application, "refresh", this::refresh, "<Control>r", "F5");
+    addAction(
+        application, "preferences", () -> preferencesWindow.open(window), "<Control>comma");
+    addAction(
+        application,
+        "zoom-in",
+        () -> appearance.setZoom(appearance.preferences().zoom().larger()),
+        "<Control>plus",
+        "<Control>equal",
+        "<Control>KP_Add");
+    addAction(
+        application,
+        "zoom-out",
+        () -> appearance.setZoom(appearance.preferences().zoom().smaller()),
+        "<Control>minus",
+        "<Control>KP_Subtract");
+    addAction(
+        application,
+        "zoom-reset",
+        () -> appearance.setZoom(Preferences.DEFAULT.zoom()),
+        "<Control>0",
+        "<Control>KP_0");
     appearance.onChange(this::applyZoom);
+    appearance.onChange(preferencesWindow::showChoices);
     appearance.onSaveFailed(
         failure ->
             showToastWithText("The app could not save the preferences.", failure.toString()));
+  }
+
+  private void addAction(
+      Application application, String name, Runnable activate, String... shortcuts) {
+    SimpleAction action = new SimpleAction(name, null);
+    action.onActivate(parameter -> activate.run());
+    window.addAction(action);
+    application.setAccelsForAction("win." + name, shortcuts);
   }
 
   void present() {
@@ -96,6 +126,10 @@ final class MainWindow {
 
   ApplicationWindow window() {
     return window;
+  }
+
+  PreferencesWindow preferencesWindow() {
+    return preferencesWindow;
   }
 
   OpeningPage openingPage() {

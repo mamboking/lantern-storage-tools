@@ -58,7 +58,9 @@ final class MessagePage {
     statusPage.setTitle(title);
     statusPage.setChild(content);
     ToolbarView toolbarView = new ToolbarView();
-    toolbarView.addTopBar(new HeaderBar());
+    HeaderBar headerBar = new HeaderBar();
+    headerBar.packEnd(HeaderControls.menuButton());
+    toolbarView.addTopBar(headerBar);
     toolbarView.setContent(statusPage);
     return toolbarView;
   }

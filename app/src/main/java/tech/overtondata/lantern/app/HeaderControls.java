@@ -1,10 +1,12 @@
 package tech.overtondata.lantern.app;
 
 import org.gnome.adw.HeaderBar;
+import org.gnome.gio.Menu;
 import org.gnome.gtk.Button;
+import org.gnome.gtk.MenuButton;
 import tech.overtondata.lantern.session.SessionState;
 
-/** The buttons "Refresh" and "Unlock details". Each page has its own pair. */
+/** The buttons "Refresh" and "Unlock details", and the menu. Each page has its own set. */
 final class HeaderControls {
   private final HeaderBar headerBar = new HeaderBar();
   private final Button unlockButton = Button.withLabel("Unlock details");
@@ -17,8 +19,20 @@ final class HeaderControls {
     unlockButton.onClicked(unlock::run);
     unlockButton.setCanShrink(true);
     unlockButton.setVisible(false);
+    headerBar.packEnd(menuButton());
     headerBar.packEnd(unlockButton);
     headerBar.packEnd(refreshButton);
+  }
+
+  static MenuButton menuButton() {
+    Menu menu = new Menu();
+    menu.append("Preferences", "win.preferences");
+    MenuButton menuButton = new MenuButton();
+    menuButton.setIconName("open-menu-symbolic");
+    menuButton.setMenuModel(menu);
+    menuButton.setTooltipText("Main menu");
+    Screen.describe(menuButton, "Main menu");
+    return menuButton;
   }
 
   HeaderBar headerBar() {
