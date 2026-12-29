@@ -1,6 +1,6 @@
 # Text size, theme, and the jump to the map
 
-Date: 2026-12-29. Status: waiting for the approval of the owner.
+Date: 2026-12-29. Status: approved by the owner on 2026-12-29.
 
 Points marked "(call)" are choices that the writer made. This work comes before stage two, because
 stage two adds screens that need the correct text size.

@@ -62,6 +62,8 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 
 ## Order of work
 
-1. The read-only picture
-2. Snapshots
-3. New disks, new volumes, more space
+1. The read-only picture. This stage is complete.
+2. Text size, theme and the jump to the map. The design is in
+   `superpowers/specs/2026-12-29-reading-comfort-design.md`. The next step is its plan.
+3. Snapshots
+4. New disks, new volumes, more space
