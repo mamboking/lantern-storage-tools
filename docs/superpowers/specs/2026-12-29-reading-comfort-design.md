@@ -82,8 +82,15 @@ Each change applies immediately, so there is no "Save" button.
 
 ### Where the app keeps the choices
 
-The app keeps both choices in the file `preferences.json`, next to the file with the names of the
-places. A missing or damaged file gives the default values. An unknown value, such as a zoom of 5000,
+The app keeps both choices in the file `lantern-storage/preferences.json` in the configuration folder
+of the user. The variable `XDG_CONFIG_HOME` gives that folder:
+
+- In the Flatpak, it is `~/.var/app/tech.overtondata.LanternStorage/config`.
+- Without Flatpak, it is `~/.config`, unless the user changed the variable.
+
+The names of the places stay in the data folder, because they are data and not preferences.
+
+A missing or damaged file gives the default values. An unknown value, such as a zoom of 5000,
 also gives the default value for that preference.
 
 If the app cannot save the file, the choice applies until the app closes. A short message says that the
