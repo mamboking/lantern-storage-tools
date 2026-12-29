@@ -6,8 +6,12 @@ import org.gnome.adw.ComboRow;
 import org.gnome.adw.PreferencesDialog;
 import org.gnome.adw.PreferencesGroup;
 import org.gnome.adw.PreferencesPage;
+import org.gnome.gtk.Orientation;
+import org.gnome.gtk.ScrolledWindow;
 import org.gnome.gtk.StringList;
+import org.gnome.gtk.Viewport;
 import org.gnome.gtk.Widget;
+import org.javagi.base.Out;
 import tech.overtondata.lantern.session.Preferences;
 import tech.overtondata.lantern.session.Theme;
 import tech.overtondata.lantern.session.Zoom;
@@ -16,6 +20,9 @@ import tech.overtondata.lantern.session.Zoom;
 final class PreferencesWindow {
   /** In the order of the enum Theme. */
   private static final String[] THEME_NAMES = {"System", "Light", "Dark"};
+
+  /** The text has its new size after this number of frames. */
+  private static final int FRAMES_UNTIL_NEW_TEXT = 2;
 
   private final Appearance appearance;
   private PreferencesDialog openDialog;
@@ -73,6 +80,41 @@ final class PreferencesWindow {
       themeRow.setSelected(appearance.preferences().theme().ordinal());
       zoomRow.setSelected(appearance.preferences().zoom().ordinal());
     }
+  }
+
+  /** An open dialog keeps its height, so a larger zoom would hide the last row. */
+  void applyZoom() {
+    if (openDialog != null) {
+      int[] frameCount = {0};
+      zoomRow.addTickCallback(
+          (row, frameClock) -> {
+            frameCount[0]++;
+            if (frameCount[0] <= FRAMES_UNTIL_NEW_TEXT) {
+              return true;
+            }
+            fitHeight();
+            return false;
+          });
+    }
+  }
+
+  private void fitHeight() {
+    if (openDialog == null) {
+      return;
+    }
+    ScrolledWindow rowsScroll =
+        (ScrolledWindow) zoomRow.getAncestor(ScrolledWindow.getType());
+    Widget rows = ((Viewport) rowsScroll.getChild()).getChild();
+    Out<Integer> rowsHeight = new Out<>(0);
+    rows.measure(
+        Orientation.VERTICAL,
+        rowsScroll.getWidth(),
+        new Out<>(0),
+        rowsHeight,
+        new Out<>(0),
+        new Out<>(0));
+    int headerHeight = openDialog.getChild().getHeight() - rowsScroll.getHeight();
+    openDialog.setContentHeight(headerHeight + rowsHeight.get());
   }
 
   ComboRow zoomRow() {

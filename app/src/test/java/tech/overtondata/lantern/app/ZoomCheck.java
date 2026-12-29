@@ -7,12 +7,15 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.gnome.adw.Application;
+import org.gnome.adw.HeaderBar;
 import org.gnome.adw.StyleManager;
 import org.gnome.gio.ApplicationFlags;
+import org.gnome.graphene.Point;
 import org.gnome.gtk.Button;
 import org.gnome.gtk.Label;
 import org.gnome.gtk.ScrolledWindow;
 import org.gnome.gtk.Settings;
+import org.gnome.gtk.Widget;
 import tech.overtondata.lantern.sample.SampleRunner;
 import tech.overtondata.lantern.session.NameStore;
 import tech.overtondata.lantern.session.PreferenceStore;
@@ -25,6 +28,7 @@ import tech.overtondata.lantern.session.Zoom;
 /** Changes the zoom and the theme of the real window. Ends with code 1 after a failure. */
 public final class ZoomCheck {
   private static final int WAIT = 1500;
+  private static final int DIALOG_LIMIT = 8000;
 
   private final ScreenCheck screenCheck = new ScreenCheck();
   private final StorageSession storageSession;
@@ -106,7 +110,11 @@ public final class ZoomCheck {
         0,
         () -> mainWindow.openItem(sessionState.storageView().places().getFirst().itemId()));
     screenCheck.after(
-        WAIT, () -> checkWindowWidth("3. the window keeps its width with a details page"));
+        WAIT,
+        () -> {
+          checkWindowWidth("3. the window keeps its width with a details page");
+          checkHeaderButtons();
+        });
     screenCheck.after(0, () -> appearance.setTheme(Theme.LIGHT));
     screenCheck.after(
         WAIT, () -> screenCheck.check("5. light theme", !StyleManager.getDefault().getDark()));
@@ -124,6 +132,8 @@ public final class ZoomCheck {
     screenCheck.after(0, this::checkShortcuts);
     screenCheck.after(0, () -> activate("win.preferences"));
     screenCheck.after(WAIT, this::checkPreferencesWindow);
+    screenCheck.waitFor(
+        "the zoom row is visible after a change", DIALOG_LIMIT, this::zoomRowIsVisible);
     screenCheck.after(0, this::checkFailedSave);
     screenCheck.after(WAIT, this::checkTextAfterFailedSave);
   }
@@ -192,6 +202,27 @@ public final class ZoomCheck {
     preferencesWindow.themeRow().setSelected(2);
     screenCheck.check(
         "11. the row changes the theme", appearance.preferences().theme() == Theme.DARK);
+  }
+
+  /** The zoom changed from 100% to 200% while the dialog was open. */
+  private boolean zoomRowIsVisible() {
+    Widget zoomRow = mainWindow.preferencesWindow().zoomRow();
+    Widget rowsScroll = zoomRow.getAncestor(ScrolledWindow.getType());
+    Point corner = new Point(0, 0);
+    // At 200%, the row is higher than 100 pixels. Before the change has its effect, it is lower.
+    return zoomRow.getHeight() > 100
+        && zoomRow.computePoint(rowsScroll, new Point(0, 0), corner)
+        && corner.readY() + zoomRow.getHeight() <= rowsScroll.getHeight();
+  }
+
+  /** No button in the header shows only a part of its text. */
+  private void checkHeaderButtons() {
+    boolean cutText =
+        ScreenCheck.widgetsOf(HeaderBar.class, mainWindow.openPages().getLast().page()).stream()
+            .flatMap(headerBar -> ScreenCheck.widgetsOf(Button.class, headerBar).stream())
+            .flatMap(button -> ScreenCheck.widgetsOf(Label.class, button).stream())
+            .anyMatch(label -> label.getMapped() && label.getLayout().isEllipsized());
+    screenCheck.check("the header cuts no button text", !cutText);
   }
 
   private void checkFailedSave() {

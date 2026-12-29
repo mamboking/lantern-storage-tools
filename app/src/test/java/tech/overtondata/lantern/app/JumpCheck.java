@@ -1,5 +1,6 @@
 package tech.overtondata.lantern.app;
 
+import java.awt.Color;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -7,12 +8,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.gnome.adw.Application;
 import org.gnome.adw.NavigationView;
 import org.gnome.gio.ApplicationFlags;
 import org.gnome.graphene.Point;
 import org.gnome.gtk.Button;
 import org.gnome.gtk.DirectionType;
+import org.gnome.gtk.EventControllerMotion;
 import org.gnome.gtk.ScrolledWindow;
 import org.gnome.gtk.Settings;
 import org.gnome.gtk.Widget;
@@ -47,6 +50,7 @@ public final class JumpCheck {
   private final StorageSession storageSession;
   private final SessionState sessionState;
   private final PreferenceStore preferenceStore;
+  private Appearance appearance;
   private MainWindow mainWindow;
   private double scrollPosition;
 
@@ -90,8 +94,9 @@ public final class JumpCheck {
       Settings.getDefault().setProperty("gtk-enable-animations", false);
     }
     String caseName = argumentAfter("--case");
-    mainWindow = new MainWindow(application, storageSession, new Appearance(preferenceStore));
-    if (caseName.equals("sideways")) {
+    appearance = new Appearance(preferenceStore);
+    mainWindow = new MainWindow(application, storageSession, appearance);
+    if (caseName.endsWith("sideways")) {
       mainWindow.window().setDefaultSize(500, 700);
     }
     mainWindow.show(sessionState);
@@ -106,6 +111,11 @@ public final class JumpCheck {
       case "closed-line" -> closeTheLineDuringAJump();
       case "details-page" -> openAPageDuringAJump();
       case "keyboard" -> useTheKeyboard();
+      case "zoom-after-jump" -> zoomAfterAJump(lastPlace().itemId());
+      case "zoom-sideways" -> zoomAfterAJump(lastBoxOfTheWidestMap().itemId());
+      case "zoom-during-jump" -> zoomDuringAJump();
+      case "pointer" -> movePointerOverTheBox();
+      case "danger" -> jumpToADangerBox();
       case "from-page" -> jumpFromAPage();
       case "from-deep-page" -> jumpFromADeepPage();
       case "every-page" -> checkEveryPage();
@@ -159,12 +169,7 @@ public final class JumpCheck {
   }
 
   private void jumpSideways() {
-    MapBox lastBox =
-        storageView.groups().stream()
-            .flatMap(group -> group.rows().stream())
-            .flatMap(row -> row.boxes().stream())
-            .max(Comparator.comparingInt(MapBox::column))
-            .orElseThrow();
+    MapBox lastBox = lastBoxOfTheWidestMap();
     screenCheck.after(0, () -> page().jumpTo(lastBox.itemId()));
     waitForJump(lastBox.itemId());
     screenCheck.after(
@@ -173,6 +178,68 @@ public final class JumpCheck {
             screenCheck.check(
                 "the map scrolled sideways",
                 mapScroll(boxButton(lastBox.itemId())).getHadjustment().getValue() > 0));
+  }
+
+  private MapBox lastBoxOfTheWidestMap() {
+    return boxes().max(Comparator.comparingInt(MapBox::column)).orElseThrow();
+  }
+
+  private Stream<MapBox> boxes() {
+    return storageView.groups().stream()
+        .flatMap(group -> group.rows().stream())
+        .flatMap(row -> row.boxes().stream());
+  }
+
+  /** The box stays visible and keeps the focus in each zoom step, and after a large step. */
+  private void zoomAfterAJump(String itemId) {
+    screenCheck.after(0, () -> page().jumpTo(itemId));
+    waitForJump(itemId);
+    for (Zoom zoom : List.of(Zoom.PERCENT_110, Zoom.PERCENT_200, Zoom.PERCENT_80)) {
+      screenCheck.after(0, () -> appearance.setZoom(zoom));
+      screenCheck.after(
+          AFTER_JUMP, () -> screenCheck.check("the box stays visible at " + zoom, jumpWorked(itemId)));
+    }
+  }
+
+  private void zoomDuringAJump() {
+    String itemId = lastPlace().itemId();
+    screenCheck.after(0, () -> clickJump(itemId));
+    screenCheck.after(100, () -> appearance.setZoom(Zoom.PERCENT_200));
+    waitForJump(itemId);
+  }
+
+  private void movePointerOverTheBox() {
+    String itemId = lastPlace().itemId();
+    screenCheck.after(0, () -> clickJump(itemId));
+    waitForJump(itemId);
+    screenCheck.after(
+        0,
+        () -> {
+          var controllers = boxButton(itemId).observeControllers();
+          for (int index = 0; index < controllers.getNItems(); index++) {
+            if (controllers.getItem(index) instanceof EventControllerMotion pointer
+                && "connected boxes".equals(pointer.getName())) {
+              pointer.emitEnter(1, 1);
+              pointer.emitLeave();
+            }
+          }
+          screenCheck.check(
+              "the highlight stays with the focus", boxButton(itemId).hasCssClass("connected"));
+        });
+  }
+
+  /** The warning must stay yellow, because its text is dark in both themes. */
+  private void jumpToADangerBox() {
+    String itemId = boxes().filter(MapBox::danger).findFirst().orElseThrow().itemId();
+    screenCheck.after(0, () -> appearance.setTheme(Theme.DARK));
+    screenCheck.after(0, () -> page().jumpTo(itemId));
+    waitForJump(itemId);
+    screenCheck.after(
+        0,
+        () ->
+            screenCheck.check(
+                "the highlighted warning is yellow",
+                ScreenCheck.colorNearTheEdge(boxButton(itemId)).equals(new Color(0xf9e27d))));
   }
 
   private void refreshDuringAJump() {
@@ -407,6 +474,7 @@ public final class JumpCheck {
         && pagePoint.readY() + box.getHeight() <= pageScroll().getHeight()
         && box.computePoint(mapScroll, new Point(0, 0), mapPoint)
         && mapPoint.readX() >= 0
-        && mapPoint.readX() < mapScroll.getWidth();
+        && (mapPoint.readX() < 40
+            || mapPoint.readX() + box.getWidth() <= mapScroll.getWidth());
   }
 }

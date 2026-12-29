@@ -61,8 +61,7 @@ final class PlaceTileButton {
     }
     button.onClicked(() -> openItem.accept(place.itemId()));
     Screen.describe(button, place.accessibleText());
-    widget.setMaximumSize(tileWidth);
-    widget.setTighteningThreshold(tileWidth);
+    setWidth(tileWidth);
 
     jumpButton = Screen.jumpButton(place.name(), () -> jumpToMap.accept(place.itemId()));
     jumpButton.setHalign(Align.END);
@@ -80,6 +79,11 @@ final class PlaceTileButton {
     Picture picture = Picture.forPaintable(Paintable.newEmpty(WIDE, 1));
     picture.setCanShrink(true);
     return picture;
+  }
+
+  void setWidth(int tileWidth) {
+    widget.setMaximumSize(tileWidth);
+    widget.setTighteningThreshold(tileWidth);
   }
 
   private static void append(Box content, String text, String... cssClasses) {

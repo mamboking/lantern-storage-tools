@@ -19,8 +19,7 @@ final class Jump {
   private final ExpanderRow row;
   private final Button box;
   private final Runnable onEnd;
-  private double lastStart = Double.NaN;
-  private double lastPageLength = Double.NaN;
+  private final LayoutWait layoutWait;
   private boolean ended;
   private TimedAnimation animation;
 
@@ -35,50 +34,26 @@ final class Jump {
     this.row = row;
     this.box = box;
     this.onEnd = onEnd;
+    layoutWait = new LayoutWait(pageScroll, box, this::lineIsOpen, this::scroll);
   }
 
   void start() {
     row.setExpanded(true);
-    box.addTickCallback((widget, frameClock) -> waitForLayout());
+    layoutWait.start();
   }
 
   /** Stops the jump. The focus stays where it is, and the runnable for the end does not run. */
   void cancel() {
     ended = true;
+    layoutWait.cancel();
     if (animation != null) {
       animation.pause();
     }
   }
 
-  /**
-   * Runs in each frame until the box has its final position. While the line opens, the box moves.
-   * Returns true to run again in the next frame.
-   */
-  private boolean waitForLayout() {
-    if (ended) {
-      return false;
-    }
-    if (!row.getExpanded()) {
-      end();
-      return false;
-    }
-    Revealer revealer = (Revealer) box.getAncestor(Revealer.getType());
-    Point corner = new Point(0, 0);
-    if (!revealer.getChildRevealed()
-        || box.getHeight() == 0
-        || !box.computePoint(pageScroll, new Point(0, 0), corner)) {
-      return true;
-    }
-    Adjustment pagePosition = pageScroll.getVadjustment();
-    double start = pagePosition.getValue() + corner.readY();
-    double pageLength = pagePosition.getUpper();
-    if (start != lastStart || pageLength != lastPageLength) {
-      lastStart = start;
-      lastPageLength = pageLength;
-      return true;
-    }
-    scroll(start);
-    return false;
+  /** While the line opens, the box moves, and at first it has no height. */
+  private boolean lineIsOpen() {
+    return ((Revealer) box.getAncestor(Revealer.getType())).getChildRevealed();
   }
 
   private void scroll(double start) {

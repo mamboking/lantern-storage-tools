@@ -12,7 +12,7 @@ final class HeaderControls {
   private final HeaderBar headerBar = new HeaderBar();
   /** The title of GNOME has a smallest width, and makes a narrow window wider at a large zoom. */
   private final Label titleLabel = Screen.label("", "title");
-  private final Button unlockButton = Button.withLabel("Unlock details");
+  private final HeaderButton unlockButton;
 
   HeaderControls(String title, Runnable refresh, Runnable unlock) {
     setTitle(title);
@@ -21,17 +21,20 @@ final class HeaderControls {
     refreshButton.setTooltipText("Refresh");
     Screen.describe(refreshButton, "Refresh");
     refreshButton.onClicked(refresh::run);
-    unlockButton.onClicked(unlock::run);
-    unlockButton.setCanShrink(true);
-    unlockButton.setVisible(false);
+    unlockButton = new HeaderButton("Unlock details", "dialog-password-symbolic", unlock);
+    unlockButton.button().setVisible(false);
     headerBar.packEnd(menuButton());
-    headerBar.packEnd(unlockButton);
+    headerBar.packEnd(unlockButton.button());
     headerBar.packEnd(refreshButton);
   }
 
   void setTitle(String title) {
     titleLabel.setText(title);
     titleLabel.setTooltipText(title);
+  }
+
+  void setNarrow(boolean narrow) {
+    unlockButton.setNarrow(narrow);
   }
 
   static MenuButton menuButton() {
@@ -50,11 +53,14 @@ final class HeaderControls {
   }
 
   void show(SessionState sessionState, boolean promptOpen) {
-    unlockButton.setVisible(sessionState.storageView().canUnlock());
-    unlockButton.setSensitive(!promptOpen);
+    unlockButton.button().setVisible(sessionState.storageView().canUnlock());
+    unlockButton.button().setSensitive(!promptOpen);
     if (sessionState.unlockedAt().isPresent()) {
-      unlockButton.setLabel("Read again");
-      unlockButton.setTooltipText(readAtText(sessionState) + ". Reading again asks for the password.");
+      unlockButton.setText("Read again");
+      unlockButton
+          .button()
+          .setTooltipText(
+              "Read again. " + readAtText(sessionState) + ". Reading again asks for the password.");
     }
   }
 

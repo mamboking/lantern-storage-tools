@@ -1,9 +1,13 @@
 package tech.overtondata.lantern.app;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.gnome.gtk.Box;
 import org.gnome.gtk.Button;
 import org.gnome.gtk.EventControllerFocus;
@@ -23,6 +27,8 @@ import tech.overtondata.lantern.view.MapBox;
 final class GroupMap {
   private final ScrolledWindow scrolledWindow = new ScrolledWindow();
   private final Map<String, Button> buttonsMap = new LinkedHashMap<>();
+  private Optional<MapBox> pointedBox = Optional.empty();
+  private Optional<MapBox> focusedBox = Optional.empty();
 
   GroupMap(GroupLine group, Consumer<String> openItem) {
     Grid grid = new Grid();
@@ -94,24 +100,42 @@ final class GroupMap {
   private void lightUpConnectedBoxes(MapBox box) {
     Button button = buttonsMap.get(box.itemId());
     EventControllerMotion pointer = new EventControllerMotion();
-    pointer.onEnter((x, y) -> showConnected(box, true));
-    pointer.onLeave(() -> showConnected(box, false));
+    pointer.setName("connected boxes");
+    pointer.onEnter((x, y) -> showPointed(Optional.of(box)));
+    pointer.onLeave(() -> showPointed(Optional.empty()));
     button.addController(pointer);
     EventControllerFocus focus = new EventControllerFocus();
-    focus.onEnter(() -> showConnected(box, true));
-    focus.onLeave(() -> showConnected(box, false));
+    focus.onEnter(() -> showFocused(Optional.of(box)));
+    focus.onLeave(() -> showFocused(Optional.empty()));
     button.addController(focus);
   }
 
-  private void showConnected(MapBox box, boolean connected) {
+  private void showPointed(Optional<MapBox> box) {
+    pointedBox = box;
+    showConnected();
+  }
+
+  private void showFocused(Optional<MapBox> box) {
+    focusedBox = box;
+    showConnected();
+  }
+
+  /** The boxes of the pointer and the boxes of the focus light up at the same time. */
+  private void showConnected() {
+    Set<String> connectedIds = new HashSet<>();
+    Stream.of(pointedBox, focusedBox)
+        .flatMap(Optional::stream)
+        .forEach(
+            box -> {
+              connectedIds.add(box.itemId());
+              connectedIds.addAll(box.connectedIds());
+            });
     buttonsMap.forEach(
         (itemId, button) -> {
-          if (itemId.equals(box.itemId()) || box.connectedIds().contains(itemId)) {
-            if (connected) {
-              button.addCssClass("connected");
-            } else {
-              button.removeCssClass("connected");
-            }
+          if (connectedIds.contains(itemId)) {
+            button.addCssClass("connected");
+          } else {
+            button.removeCssClass("connected");
           }
         });
   }

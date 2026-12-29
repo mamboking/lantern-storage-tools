@@ -30,6 +30,13 @@
   color: #2b2300;
 }
 
+/* The text of a danger is dark in both themes, so the highlight must not remove the yellow. */
+.map-box.danger.connected {
+  background: #f9e27d;
+  border-color: @accent_bg_color;
+  box-shadow: inset 0 0 0 2px @accent_bg_color;
+}
+
 .danger .dim-label {
   color: #4d4000;
   opacity: 1;

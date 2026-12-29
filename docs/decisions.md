@@ -80,6 +80,11 @@ The mockup is in `docs/mockups/opening-screen`. Open `a-places.html`.
 - To replace a method of a GTK class, register the Java class with `Types.register`. Java-GI
   1.0.0-RC3 does not do this itself. It can derive only from a class whose structure GTK publishes,
   such as `Bin`.
+- A change of the zoom does not build the opening page again. It changes the widths of the tiles, and
+  then keeps the focused item, or the first visible one, at its place in the view.
+- If the window is too narrow for the button texts at the present zoom, the header shows icons. A
+  breakpoint of libadwaita does this. A window with a breakpoint needs a fixed smallest size, which
+  is 440 by 300 pixels.
 - Each header has its own title label. The title of GNOME keeps a smallest width, and makes a narrow
   window wider at a large zoom.
 

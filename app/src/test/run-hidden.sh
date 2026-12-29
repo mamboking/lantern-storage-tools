@@ -10,7 +10,11 @@ number=$((20 + $$ % 900))
 gtk4-broadwayd --address 127.0.0.1 --port $((18000 + number)) ":$number" >/dev/null 2>&1 &
 display_process=$!
 trap 'kill "$display_process" 2>/dev/null' EXIT
-sleep 0.5
+# Wait until the display accepts connections, at most five seconds.
+for _ in $(seq 50); do
+  (exec 3<>"/dev/tcp/127.0.0.1/$((18000 + number))") 2>/dev/null && break
+  sleep 0.1
+done
 
 GDK_BACKEND=broadway BROADWAY_DISPLAY=":$number" GSK_RENDERER=cairo \
   timeout -s KILL 55 "$JAVA_HOME/bin/java" --enable-native-access=ALL-UNNAMED \

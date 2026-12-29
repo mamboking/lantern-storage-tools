@@ -20,6 +20,7 @@ final class Appearance {
   private final PreferenceStore preferenceStore;
   private final CssProvider zoomCss = new CssProvider();
   private final List<Runnable> changeListeners = new ArrayList<>();
+  private final List<Runnable> zoomListeners = new ArrayList<>();
   private final List<Consumer<IOException>> saveFailedListeners = new ArrayList<>();
   private Preferences preferences;
 
@@ -53,6 +54,10 @@ final class Appearance {
     changeListeners.add(listener);
   }
 
+  void onZoomChange(Runnable listener) {
+    zoomListeners.add(listener);
+  }
+
   void onSaveFailed(Consumer<IOException> listener) {
     saveFailedListeners.add(listener);
   }
@@ -61,8 +66,12 @@ final class Appearance {
     if (newPreferences.equals(preferences)) {
       return;
     }
+    boolean newZoom = newPreferences.zoom() != preferences.zoom();
     preferences = newPreferences;
     apply();
+    if (newZoom) {
+      zoomListeners.forEach(Runnable::run);
+    }
     changeListeners.forEach(Runnable::run);
     try {
       preferenceStore.save(newPreferences);

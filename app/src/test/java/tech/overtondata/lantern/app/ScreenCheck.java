@@ -1,14 +1,23 @@
 package tech.overtondata.lantern.app;
 
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
+import javax.imageio.ImageIO;
 import org.gnome.adw.Application;
 import org.gnome.glib.GLib;
 import org.gnome.gtk.Orientation;
+import org.gnome.gtk.Snapshot;
 import org.gnome.gtk.Widget;
+import org.gnome.gtk.WidgetPaintable;
 import org.javagi.base.Out;
 
 /** Runs steps on the real widgets, one after the other, and prints one line for each point. */
@@ -118,5 +127,24 @@ final class ScreenCheck {
     widget.measure(
         Orientation.VERTICAL, -1, new Out<>(0), naturalHeight, new Out<>(0), new Out<>(0));
     return naturalHeight.get();
+  }
+
+  /** Draws the widget and gives its background color, at a place without text. */
+  static Color colorNearTheEdge(Widget widget) {
+    Snapshot snapshot = new Snapshot();
+    new WidgetPaintable(widget).snapshot(snapshot, widget.getWidth(), widget.getHeight());
+    try {
+      Path pngFile = Files.createTempFile("lantern-widget", ".png");
+      widget
+          .getNative()
+          .getRenderer()
+          .renderTexture(snapshot.toNode(), null)
+          .saveToPng(pngFile.toString());
+      BufferedImage image = ImageIO.read(pngFile.toFile());
+      Files.delete(pngFile);
+      return new Color(image.getRGB(image.getWidth() / 2, image.getHeight() - 4));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 }

@@ -35,7 +35,7 @@ final class ItemPageView {
   private final HeaderControls headerControls;
   private final Appearance appearance;
   private final NavigationPage navigationPage;
-  private final Button renameButton = Button.withLabel("Rename…");
+  private final HeaderButton renameButton;
   private final Button jumpButton;
   private final Clamp clamp = new Clamp();
   private final Set<String> openLayerIds = new HashSet<>();
@@ -53,10 +53,11 @@ final class ItemPageView {
     this.openItem = openItem;
     this.headerControls = headerControls;
     this.appearance = appearance;
-    renameButton.setCanShrink(true);
-    renameButton.onClicked(() -> askForName.accept(this.itemPage));
+    renameButton =
+        new HeaderButton(
+            "Rename…", "document-edit-symbolic", () -> askForName.accept(this.itemPage));
     jumpButton = Screen.jumpButton(itemPage.title(), () -> jumpToMap.accept(itemId));
-    headerControls.headerBar().packStart(renameButton);
+    headerControls.headerBar().packStart(renameButton.button());
     headerControls.headerBar().packStart(jumpButton);
 
     applyZoom();
@@ -68,6 +69,11 @@ final class ItemPageView {
     toolbarView.setContent(scrolledWindow);
     navigationPage = new NavigationPage(toolbarView, itemPage.title());
     show(itemPage, inMap);
+  }
+
+  void setNarrow(boolean narrow) {
+    renameButton.setNarrow(narrow);
+    headerControls.setNarrow(narrow);
   }
 
   void applyZoom() {
@@ -100,7 +106,7 @@ final class ItemPageView {
     navigationPage.setTitle(newPage.title());
     headerControls.setTitle(newPage.title());
     Screen.describeJump(jumpButton, newPage.title());
-    renameButton.setVisible(!newPage.placeKey().isEmpty());
+    renameButton.button().setVisible(!newPage.placeKey().isEmpty());
     Box content = new Box(Orientation.VERTICAL, 12);
     content.setMarginTop(24);
     content.setMarginBottom(24);

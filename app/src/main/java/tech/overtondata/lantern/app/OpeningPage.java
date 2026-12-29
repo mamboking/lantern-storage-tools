@@ -1,15 +1,20 @@
 package tech.overtondata.lantern.app;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.gnome.adw.Clamp;
 import org.gnome.adw.ExpanderRow;
 import org.gnome.adw.Spinner;
 import org.gnome.adw.WrapBox;
+import org.gnome.graphene.Point;
 import org.gnome.gtk.Align;
 import org.gnome.gtk.Box;
 import org.gnome.gtk.Button;
@@ -47,6 +52,8 @@ final class OpeningPage {
   /** The target of the active jump. A refresh starts the jump again on the new widgets. */
   private Optional<String> jumpItemId = Optional.empty();
   private Jump jump;
+  private List<PlaceTileButton> tiles = new ArrayList<>();
+  private Optional<ZoomAnchor> zoomAnchor = Optional.empty();
 
   OpeningPage(Consumer<String> openItem, Appearance appearance) {
     this.openItem = openItem;
@@ -64,10 +71,55 @@ final class OpeningPage {
     clamp.setTighteningThreshold(contentWidth);
   }
 
-  /** Builds the content again, because the widths of the tiles follow the zoom. */
+  /** The widths follow the zoom. What the person looks at stays in the view. */
   void applyZoom() {
+    Optional<String> interruptedJump = jumpItemId;
+    stopJump();
+    if (interruptedJump.isEmpty() && zoomAnchor.isEmpty()) {
+      zoomAnchor = newZoomAnchor();
+      zoomAnchor.ifPresent(ZoomAnchor::start);
+    }
     setContentWidth();
-    showAgain();
+    tiles.forEach(tile -> tile.setWidth(appearance.scaled(TILE_WIDTH)));
+    interruptedJump.ifPresent(this::startJump);
+  }
+
+  /** Uses the focused button if it is visible, or else the first visible button or line. */
+  private Optional<ZoomAnchor> newZoomAnchor() {
+    return focusedKey
+        .<Widget>map(buttonsMap::get)
+        .filter(this::isVisible)
+        .or(
+            () ->
+                Stream.concat(buttonsMap.values().stream(), rowsMap.values().stream())
+                    .filter(this::isVisible)
+                    .min(Comparator.comparingDouble(this::positionInView)))
+        .map(
+            widget ->
+                new ZoomAnchor(
+                    scrolledWindow,
+                    groupMapsMap.values().stream()
+                        .map(GroupMap::scrolledWindow)
+                        .filter(widget::isAncestor)
+                        .findFirst(),
+                    widget,
+                    () -> zoomAnchor = Optional.empty()));
+  }
+
+  private boolean isVisible(Widget widget) {
+    double position = positionInView(widget);
+    return widget.getMapped() && position >= 0 && position < scrolledWindow.getHeight();
+  }
+
+  private double positionInView(Widget widget) {
+    Point corner = new Point(0, 0);
+    widget.computePoint(scrolledWindow, new Point(0, 0), corner);
+    return corner.readY();
+  }
+
+  private void cancelZoomAnchor() {
+    zoomAnchor.ifPresent(ZoomAnchor::cancel);
+    zoomAnchor = Optional.empty();
   }
 
   private void showAgain() {
@@ -98,6 +150,8 @@ final class OpeningPage {
     shownView = Optional.of(storageView);
     Optional<String> oldFocusedKey = focusedKey;
     stopJump();
+    cancelZoomAnchor();
+    tiles = new ArrayList<>();
     buttonsMap = new HashMap<>();
     rowsMap = new HashMap<>();
     groupMapsMap = new HashMap<>();
@@ -131,6 +185,7 @@ final class OpeningPage {
   /** Opens the line of the item, scrolls to its box and moves the focus there. */
   void jumpTo(String itemId) {
     cancelJump();
+    cancelZoomAnchor();
     startJump(itemId);
   }
 
@@ -185,17 +240,18 @@ final class OpeningPage {
   }
 
   private Widget places(StorageView storageView) {
-    WrapBox tiles = new WrapBox();
-    tiles.setChildSpacing(12);
-    tiles.setLineSpacing(12);
+    WrapBox tileBox = new WrapBox();
+    tileBox.setChildSpacing(12);
+    tileBox.setLineSpacing(12);
     for (PlaceTile place : storageView.places()) {
       PlaceTileButton tile = new PlaceTileButton(
               place, openItem, this::jumpTo, appearance.scaled(TILE_WIDTH));
       buttonsMap.put("place " + place.itemId(), tile.button());
       buttonsMap.put("jump " + place.itemId(), tile.jumpButton());
-      tiles.append(tile.widget());
+      tiles.add(tile);
+      tileBox.append(tile.widget());
     }
-    return tiles;
+    return tileBox;
   }
 
   private Widget groups(StorageView storageView) {

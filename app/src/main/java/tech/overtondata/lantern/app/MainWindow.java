@@ -12,6 +12,10 @@ import org.gnome.adw.AlertDialog;
 import org.gnome.adw.Application;
 import org.gnome.adw.ApplicationWindow;
 import org.gnome.adw.Banner;
+import org.gnome.adw.Breakpoint;
+import org.gnome.adw.BreakpointCondition;
+import org.gnome.adw.BreakpointConditionLengthType;
+import org.gnome.adw.LengthUnit;
 import org.gnome.adw.NavigationPage;
 import org.gnome.adw.NavigationView;
 import org.gnome.adw.Toast;
@@ -34,6 +38,11 @@ import tech.overtondata.lantern.view.StorageView;
 /** The window with all pages. It asks the session for the picture and shows each answer. */
 final class MainWindow {
   private static final String OPENING_TITLE = "Storage";
+  /** The header with icons fits in this width at each zoom. */
+  private static final int SMALLEST_WIDTH = 440;
+  private static final int SMALLEST_HEIGHT = 300;
+  private static final int HEADER_ICONS_WIDTH = 370;
+  private static final int HEADER_TEXT_WIDTH = 270;
   private static final Duration RECENT = Duration.ofSeconds(5);
 
   private final StorageSession storageSession;
@@ -51,6 +60,8 @@ final class MainWindow {
   private final List<ItemPageView> openPages = new ArrayList<>();
   private Optional<SessionState> shownState = Optional.empty();
   private boolean promptOpen;
+  private final Breakpoint narrowBreakpoint;
+  private boolean narrow;
   /** The target of a jump that waits until the opening page is visible again. */
   private Optional<String> itemIdAfterReturn = Optional.empty();
 
@@ -86,6 +97,11 @@ final class MainWindow {
     window.setTitle("Lantern Storage");
     window.setDefaultSize(940, 760);
     window.setContent(toastOverlay);
+    window.setSizeRequest(SMALLEST_WIDTH, SMALLEST_HEIGHT);
+    narrowBreakpoint = new Breakpoint(narrowCondition());
+    narrowBreakpoint.onApply(() -> setNarrow(true));
+    narrowBreakpoint.onUnapply(() -> setNarrow(false));
+    window.addBreakpoint(narrowBreakpoint);
     window.onNotify("is-active", property -> refreshAfterFocus());
     addAction(application, "refresh", this::refresh, "<Control>r", "F5");
     addAction(
@@ -109,7 +125,8 @@ final class MainWindow {
         () -> appearance.setZoom(Preferences.DEFAULT.zoom()),
         "<Control>0",
         "<Control>KP_0");
-    appearance.onChange(this::applyZoom);
+    appearance.onZoomChange(this::applyZoom);
+    appearance.onZoomChange(preferencesWindow::applyZoom);
     appearance.onChange(preferencesWindow::showChoices);
     appearance.onSaveFailed(
         failure ->
@@ -141,7 +158,22 @@ final class MainWindow {
     return openingPage;
   }
 
+  /** In a narrow window, the buttons of the header show icons, because their text does not fit. */
+  private BreakpointCondition narrowCondition() {
+    return BreakpointCondition.length(
+        BreakpointConditionLengthType.MAX_WIDTH,
+        HEADER_ICONS_WIDTH + appearance.scaled(HEADER_TEXT_WIDTH),
+        LengthUnit.SP);
+  }
+
+  private void setNarrow(boolean narrow) {
+    this.narrow = narrow;
+    openingControls.setNarrow(narrow);
+    openPages.forEach(openPage -> openPage.setNarrow(narrow));
+  }
+
   private void applyZoom() {
+    narrowBreakpoint.setCondition(narrowCondition());
     openingPage.applyZoom();
     openPages.forEach(ItemPageView::applyZoom);
   }
@@ -258,6 +290,7 @@ final class MainWindow {
             this::jumpFromPage,
             new HeaderControls(itemPage.title(), this::refresh, this::unlock),
             appearance);
+    itemPageView.setNarrow(narrow);
     openPages.add(itemPageView);
     showControls();
     navigationView.push(itemPageView.page());
